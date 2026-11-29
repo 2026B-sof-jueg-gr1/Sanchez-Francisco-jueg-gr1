@@ -42,7 +42,7 @@ export const PLAYER_STATES = {
 export class Player extends Phaser.Physics.Arcade.Sprite {
     constructor(scene, x, y) {
         Player.generateTextures(scene);
-        super(scene, x, y, 'player_astral_hunter');
+        super(scene, x, y, 'player_koda');
 
         this.scene = scene;
         this.scene.add.existing(this);
@@ -88,18 +88,22 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         this.attackHitbox.body.setAllowGravity(false);
         this.attackHitbox.body.enable = false;
 
-        // Zona frontal para el Parry defensivo
+        // Zona frontal para el Parry del Escudo Sagrado
         this.parryZone = this.scene.add.zone(x, y, PARRY_ZONE_X, PARRY_ZONE_Y);
         this.scene.physics.add.existing(this.parryZone, false);
         this.parryZone.body.setAllowGravity(false);
         this.parryZone.body.enable = false;
 
-        // Gráficos dinámicos para la capa rasgada, espada ritual y efectos de combate
+        // Gráficos dinámicos para capa, espada sagrada, luz guía y efectos de combate
         this.capeGfx = this.scene.add.graphics();
         this.capeGfx.setDepth(19);
 
         this.combatGfx = this.scene.add.graphics();
         this.combatGfx.setDepth(25);
+
+        // Halo suave de iluminación personal alrededor de la esfera de luz del escudo
+        this.guideLightHalo = this.scene.add.circle(x, y, 52, 0xfbbf24, 0.09);
+        this.guideLightHalo.setDepth(16);
 
         // Controles de teclado
         this.cursors = this.scene.input.keyboard.createCursorKeys();
@@ -116,46 +120,43 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
 
     static generateTextures(scene) {
-        if (scene.textures.exists('player_astral_hunter')) return;
+        if (scene.textures.exists('player_koda')) return;
 
         const gfx = scene.make.graphics({ x: 0, y: 0, add: false });
 
-        // Capucha puntiaguda de Cazador Astral y túnica oscura (36x48)
-        gfx.fillStyle(0x0b0d14, 1);
-        gfx.fillTriangle(4, 18, 16, 0, 30, 18);
-        gfx.fillRect(8, 16, 20, 28);
+        // Capucha y túnica oscura de viajero ancestral (36x48)
+        gfx.fillStyle(0x0f172a, 1);
+        gfx.fillTriangle(5, 18, 17, 1, 29, 18);
+        gfx.fillRect(9, 16, 18, 28);
 
-        // Hombros y guardapolvo gótico con borde púrpura abisal
-        gfx.fillStyle(0x1a1426, 1);
-        gfx.fillTriangle(6, 18, 32, 18, 28, 38);
-        gfx.lineStyle(1, 0x4c1d95, 0.9);
-        gfx.strokeRect(9, 17, 18, 25);
+        // Bufanda / manto tribal en tonos azul pizarra con borde turquesa
+        gfx.fillStyle(0x1e293b, 1);
+        gfx.fillTriangle(6, 18, 31, 18, 27, 36);
+        gfx.lineStyle(1, 0x2dd4bf, 0.85);
+        gfx.strokeRect(10, 17, 16, 23);
 
-        // Máscara pálida estilo espectro (orientada a la derecha)
+        // Rostro / máscara ceremonial pálida mirando a la derecha
         gfx.fillStyle(0xe2e8f0, 1);
-        gfx.fillRect(16, 8, 11, 12);
-        gfx.fillTriangle(16, 20, 27, 20, 22, 24);
+        gfx.fillRect(16, 8, 11, 11);
+        gfx.fillTriangle(16, 19, 27, 19, 22, 23);
 
-        // Cuenca oscura de la máscara
-        gfx.fillStyle(0x090a0f, 1);
-        gfx.fillRect(18, 11, 9, 6);
+        // Sombra de los ojos y mirada determinada cálida
+        gfx.fillStyle(0x090d16, 1);
+        gfx.fillRect(18, 11, 9, 5);
+        gfx.fillStyle(0xfef08a, 1);
+        gfx.fillRect(20, 12, 2.5, 3);
+        gfx.fillRect(24, 12, 2.5, 3);
 
-        // Ojo izquierdo ámbar calabaza (#ff7b00) y ojo derecho cian espectral (#22d3ee)
-        gfx.fillStyle(0xff7b00, 1);
-        gfx.fillRect(19, 12, 3, 4);
-        gfx.fillStyle(0x22d3ee, 1);
-        gfx.fillRect(24, 12, 3, 4);
-
-        // Broche ritual calabaza en el pecho
-        gfx.fillStyle(0xff7b00, 1);
-        gfx.fillRect(20, 24, 4, 4);
+        // Emblema luminoso del escudo sagrado en el pecho
+        gfx.fillStyle(0xfbbf24, 1);
+        gfx.fillCircle(22, 25, 3);
 
         // Botas oscuras
-        gfx.fillStyle(0x090a0f, 1);
+        gfx.fillStyle(0x090d16, 1);
         gfx.fillRect(10, 42, 6, 6);
         gfx.fillRect(20, 42, 6, 6);
 
-        gfx.generateTexture('player_astral_hunter', 36, 48);
+        gfx.generateTexture('player_koda', 36, 48);
         gfx.destroy();
     }
 
@@ -311,7 +312,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         const waveAmp = isMoving ? 11 : 4;
         const riposteReady = this.hasRiposteCharged(time);
 
-        // 4 tiras rasgadas de la capa oscura ondeando con Math.sin(time)
+        // Capa ondeando con el movimiento dentro de la cueva
         for (let i = 0; i < 4; i++) {
             const wave = Math.sin(time * waveSpeed + i * 1.3) * waveAmp;
             const startX = this.x - this.facing * 4;
@@ -319,7 +320,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
             const endX = this.x - this.facing * (16 + i * 3 + Math.abs(wave * 0.6)) + wave * 0.4;
             const endY = startY + 14 + Math.cos(time * waveSpeed + i) * 3;
 
-            this.capeGfx.lineStyle(4 - i * 0.5, i % 2 === 0 ? 0x130d1e : 0x241434, 0.92);
+            this.capeGfx.lineStyle(4 - i * 0.5, i % 2 === 0 ? 0x0f172a : 0x1e293b, 0.92);
             this.capeGfx.beginPath();
             this.capeGfx.moveTo(startX, startY);
             this.capeGfx.lineTo((startX + endX) / 2, startY + 7 + wave * 0.3);
@@ -327,25 +328,40 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
             this.capeGfx.strokePath();
         }
 
-        // Espada ritual curva en la mano cuando no está ejecutando un corte activo
+        // Esfera de Luz protectora del Escudo Sagrado flotando suavemente junto a Koda
+        const orbX = this.x - this.facing * 12 + Math.cos(time * 0.003) * 3;
+        const orbY = this.y - 20 + Math.sin(time * 0.0045) * 4;
+        const orbPulse = 0.75 + Math.sin(time * 0.006) * 0.25;
+
+        if (this.guideLightHalo) {
+            this.guideLightHalo.setPosition(orbX, orbY);
+            this.guideLightHalo.setAlpha(0.07 + orbPulse * 0.05);
+            this.guideLightHalo.setScale(0.95 + orbPulse * 0.12);
+        }
+
+        this.capeGfx.fillStyle(0xfbbf24, 0.28 * orbPulse);
+        this.capeGfx.fillCircle(orbX, orbY, 9);
+        this.capeGfx.fillStyle(0xfef08a, 0.95);
+        this.capeGfx.fillCircle(orbX, orbY, 3.6);
+
+        // Espada Sagrada en mano cuando no está ejecutando un corte activo
         if (this.state !== PLAYER_STATES.ATTACK) {
             const handX = this.x + this.facing * 9;
             const handY = this.y + 4 + Math.sin(time * 0.006) * 1.5;
             const tipX = handX + this.facing * 16;
             const tipY = handY - 12;
 
-            // Si tiene el Riposte cargado, rodear la hoja con fuego espectral carmesí/cian
             if (riposteReady) {
-                this.capeGfx.lineStyle(6, 0xe11d48, 0.55 + Math.sin(time * 0.025) * 0.25);
+                this.capeGfx.lineStyle(6, 0xfbbf24, 0.55 + Math.sin(time * 0.025) * 0.25);
                 this.capeGfx.lineBetween(handX, handY, tipX + this.facing * 4, tipY - 3);
             }
 
-            // Empuñadura ámbar
-            this.capeGfx.fillStyle(0xff7b00, 1);
+            // Empuñadura dorada ancestral
+            this.capeGfx.fillStyle(0xfbbf24, 1);
             this.capeGfx.fillRect(handX - 2, handY - 2, 4, 4);
 
-            // Hoja curva ritual con filo cian espectral
-            this.capeGfx.lineStyle(3, riposteReady ? 0xff6b00 : 0xcbd5e1, 1);
+            // Hoja sagrada curva con filo luminoso cian
+            this.capeGfx.lineStyle(3, riposteReady ? 0xfef08a : 0xe2e8f0, 1);
             this.capeGfx.beginPath();
             this.capeGfx.moveTo(handX, handY);
             this.capeGfx.lineTo(handX + this.facing * 10, handY - 3);
@@ -373,8 +389,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
             const centerX = this.x + this.facing * 14;
             const tipX = this.x + this.facing * (16 + reach);
 
-            // Estela de media luna ritual (Gigante Carmesí/Cian si es Riposte)
-            const outerColor = this.isCurrentAttackRiposte ? 0xe11d48 : 0xff7b00;
+            // Estela de media luna (Dorada/Cian radiante si es Riposte)
+            const outerColor = this.isCurrentAttackRiposte ? 0xfbbf24 : 0x2dd4bf;
             const outerWidth = this.isCurrentAttackRiposte ? 16 : 10;
 
             this.combatGfx.lineStyle(outerWidth, outerColor, 0.55 * (1 - progress * 0.3));
@@ -391,39 +407,35 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
             this.combatGfx.lineTo(centerX + this.facing * 6, this.y + spreadY * 0.8 - progress * 8);
             this.combatGfx.strokePath();
 
-            // Filo astral blanco
-            this.combatGfx.lineStyle(3, 0xf0f6fc, 1);
+            this.combatGfx.lineStyle(3, 0xfef08a, 1);
             this.combatGfx.lineBetween(this.x + this.facing * 8, this.y - 6 + progress * 12, tipX, this.y);
         } else if (this.state === PLAYER_STATES.PARRY_ACTIVE) {
             const shieldX = this.x + this.facing * 22;
 
-            // Sello Rúnico Eldritch de Parry Frontal
+            // Barrera armónica del Escudo Sagrado iluminada por la Esfera de Luz
+            this.combatGfx.fillStyle(0xfbbf24, 0.16);
+            this.combatGfx.fillCircle(shieldX, this.y, 20);
+
             this.combatGfx.lineStyle(3, 0x22d3ee, 1);
             this.combatGfx.strokeCircle(shieldX, this.y, 18);
 
-            // Arco espinoso frontal
-            this.combatGfx.lineStyle(2, 0xff7b00, 0.95);
+            this.combatGfx.lineStyle(2.5, 0xfbbf24, 0.98);
             this.combatGfx.beginPath();
-            this.combatGfx.moveTo(shieldX - this.facing * 6, this.y - 22);
+            this.combatGfx.moveTo(shieldX - this.facing * 5, this.y - 22);
             this.combatGfx.lineTo(shieldX + this.facing * 10, this.y);
-            this.combatGfx.lineTo(shieldX - this.facing * 6, this.y + 22);
+            this.combatGfx.lineTo(shieldX - this.facing * 5, this.y + 22);
             this.combatGfx.strokePath();
 
-            // Ojo astral en el centro del sello
-            this.combatGfx.fillStyle(0xf0f6fc, 1);
-            this.combatGfx.fillCircle(shieldX, this.y, 4);
-            this.combatGfx.fillStyle(0xff7b00, 1);
-            this.combatGfx.fillRect(shieldX - 1, this.y - 3, 2, 6);
+            this.combatGfx.fillStyle(0xfef08a, 1);
+            this.combatGfx.fillCircle(shieldX, this.y, 4.5);
         } else if (this.state === PLAYER_STATES.PARRY_RECOVERY) {
             const shieldX = this.x + this.facing * 18;
-
-            this.combatGfx.lineStyle(1.5, 0x6e7681, 0.5);
+            this.combatGfx.lineStyle(1.5, 0x64748b, 0.5);
             this.combatGfx.strokeCircle(shieldX, this.y, 12);
         } else if (this.state === PLAYER_STATES.DASH) {
-            // Líneas de velocidad abisales durante el Paso Sombrío
-            this.combatGfx.lineStyle(2, 0x22d3ee, 0.8);
+            this.combatGfx.lineStyle(2, 0x22d3ee, 0.85);
             this.combatGfx.lineBetween(this.x - this.facing * 28, this.y - 10, this.x + this.facing * 8, this.y - 10);
-            this.combatGfx.lineStyle(2, 0xa855f7, 0.85);
+            this.combatGfx.lineStyle(2, 0xfbbf24, 0.85);
             this.combatGfx.lineBetween(this.x - this.facing * 34, this.y + 6, this.x + this.facing * 4, this.y + 6);
         }
     }

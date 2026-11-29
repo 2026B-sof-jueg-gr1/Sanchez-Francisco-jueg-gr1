@@ -2,11 +2,12 @@
 import { GAME_WIDTH, GAME_HEIGHT, PLAYER_MAX_HP } from '../constants.js';
 import { Sentry } from '../entities/Sentry.js';
 import { ShardKeeper } from '../entities/ShardKeeper.js';
+import { CaveEnvironment } from './CaveEnvironment.js';
 
 export const ROOM_NAMES = {
-    1: 'SALA 1: NAVE DEL DESPERTAR ABISAL',
-    2: 'SALA 2: GALERÍA DEL VIGÍA CORRUPTO',
-    3: 'SALA 3: ALTAR DEL OJO CARMESÍ'
+    1: 'SALA 1: UMBRAL DEL ECO SILENTE',
+    2: 'SALA 2: GRUTA DEL VIGÍA CORROMPIDO',
+    3: 'SALA 3: CÁMARA DEL TRONO SUMERGIDO'
 };
 
 export class RoomManager {
@@ -15,6 +16,8 @@ export class RoomManager {
         this.player = player;
         this.combatSystem = combatSystem;
         this.currentRoomId = 1;
+
+        this.caveEnv = new CaveEnvironment(scene);
 
         this.checkpointData = {
             roomId: 1,
@@ -61,17 +64,17 @@ export class RoomManager {
 
         let roomWidth = GAME_WIDTH;
 
-        // Cielo estelar abisal y Luna de Sangre / Ojo Cósmico común al templo a la deriva
-        this.createCosmicBloodMoonBackdrop();
-
         if (roomId === 1) {
             roomWidth = 1280;
+            this.caveEnv.buildCaveBackdrop(roomWidth, 0x22d3ee);
             this.buildRoom1(roomWidth);
         } else if (roomId === 2) {
             roomWidth = 1440;
+            this.caveEnv.buildCaveBackdrop(roomWidth, 0x2dd4bf);
             this.buildRoom2(roomWidth);
         } else if (roomId === 3) {
             roomWidth = 1080;
+            this.caveEnv.buildCaveBackdrop(roomWidth, 0x818cf8);
             this.buildRoom3(roomWidth);
         }
 
@@ -102,78 +105,66 @@ export class RoomManager {
         }
         this.enemiesGroup.clear(false, false);
 
-        this.decorations.forEach((obj) => obj.destroy());
+        this.caveEnv.clear();
+
+        this.decorations.forEach((obj) => {
+            if (obj && typeof obj.destroy === 'function') {
+                obj.destroy();
+            }
+        });
         this.decorations = [];
         this.exitDoorRoom3 = null;
     }
 
-    createCosmicBloodMoonBackdrop() {
-        const bgGfx = this.scene.add.graphics();
-        bgGfx.setScrollFactor(0.12);
-        bgGfx.setDepth(-20);
-
-        const moonX = 720;
-        const moonY = 145;
-
-        // Halo carmesí y naranja calabaza en el vacío espacial
-        bgGfx.fillStyle(0xe11d48, 0.12);
-        bgGfx.fillCircle(moonX, moonY, 125);
-        bgGfx.fillStyle(0xff6b00, 0.18);
-        bgGfx.fillCircle(moonX, moonY, 92);
-
-        // Disco de la Luna de Sangre / Ojo Cósmico Abisal
-        bgGfx.fillStyle(0x9f1239, 0.9);
-        bgGfx.fillCircle(moonX, moonY, 68);
-        bgGfx.fillStyle(0xff6b00, 0.85);
-        bgGfx.fillEllipse(moonX, moonY, 96, 56);
-
-        // Pupila vertical reptiliana del Ojo Cósmico observando el templo
-        bgGfx.fillStyle(0x07040a, 0.96);
-        bgGfx.fillEllipse(moonX, moonY, 18, 62);
-        bgGfx.lineStyle(2, 0xfacc15, 0.7);
-        bgGfx.strokeEllipse(moonX, moonY, 20, 62);
-
-        this.decorations.push(bgGfx);
-    }
-
     buildRoom1(roomWidth) {
-        // Arcos góticos en ruinas y faroles colgantes de Halloween
-        this.createGothicArch(220, 290, 120, 440, 0.82);
-        this.createGothicArch(640, 260, 140, 480, 0.82);
-        this.createGothicArch(1050, 290, 120, 440, 0.82);
+        // Arcos de roca subterránea y raíces bioluminiscentes
+        this.caveEnv.createCaveRockArch(230, 290, 130, 440, 0.82);
+        this.caveEnv.createCaveRockArch(650, 260, 150, 480, 0.82);
+        this.caveEnv.createCaveRockArch(1040, 290, 130, 440, 0.82);
 
-        this.createHangingLantern(220, 95, 0xff7b00);
-        this.createHangingLantern(640, 75, 0xa855f7);
-        this.createHangingLantern(1050, 95, 0xff7b00);
+        this.caveEnv.createGlowingVine(180, 115, 0x22d3ee);
+        this.caveEnv.createGlowingVine(490, 90, 0x2dd4bf);
+        this.caveEnv.createGlowingVine(830, 130, 0x818cf8);
+        this.caveEnv.createGlowingVine(1110, 100, 0x22d3ee);
 
-        // Suelo izquierdo y derecho con foso intermedio
-        this.createPlatform(280, 520, 560, 40, 0x1b1429);
-        this.createPlatform(1010, 520, 540, 40, 0x1b1429);
+        // Suelo izquierdo y derecho con foso subterráneo intermedio
+        this.createPlatform(280, 520, 560, 40, 0x131d2e);
+        this.createPlatform(1010, 520, 540, 40, 0x131d2e);
 
-        // 3 plataformas góticas escalonadas
-        this.createPlatform(340, 420, 160, 20, 0x2b1d3d);
-        this.createPlatform(650, 350, 180, 20, 0x2b1d3d);
-        this.createPlatform(940, 280, 160, 20, 0x2b1d3d);
+        // 3 salientes rocosos escalonados
+        this.createPlatform(340, 420, 160, 20, 0x1a273d);
+        this.createPlatform(650, 350, 180, 20, 0x1a273d);
+        this.createPlatform(940, 280, 160, 20, 0x1a273d);
 
-        // Portal hacia Sala 2
+        // Hongos bioluminiscentes iluminando el recorrido
+        this.caveEnv.createMushroomCluster(110, 500, 'cyan', 1.15);
+        this.caveEnv.createMushroomCluster(470, 500, 'emerald', 0.95);
+        this.caveEnv.createMushroomCluster(340, 410, 'cyan', 0.8);
+        this.caveEnv.createMushroomCluster(665, 340, 'indigo', 0.9);
+        this.caveEnv.createMushroomCluster(930, 270, 'emerald', 0.85);
+        this.caveEnv.createMushroomCluster(840, 500, 'cyan', 1.1);
+        this.caveEnv.createMushroomCluster(1150, 500, 'amber', 0.9);
+
+        // Paso hacia Sala 2
         this.createDoor(roomWidth - 36, 460, 2, 80, 450, false);
     }
 
     buildRoom2(roomWidth) {
-        this.createGothicArch(280, 280, 130, 460, 0.85);
-        this.createGothicArch(750, 250, 160, 500, 0.85);
-        this.createGothicArch(1200, 280, 130, 460, 0.85);
+        this.caveEnv.createCaveRockArch(280, 280, 135, 460, 0.85);
+        this.caveEnv.createCaveRockArch(750, 250, 165, 500, 0.85);
+        this.caveEnv.createCaveRockArch(1200, 280, 135, 460, 0.85);
 
-        this.createHangingLantern(280, 88, 0xff7b00);
-        this.createHangingLantern(750, 68, 0xe11d48);
-        this.createHangingLantern(1180, 88, 0x22d3ee);
+        this.caveEnv.createGlowingVine(240, 110, 0x2dd4bf);
+        this.caveEnv.createGlowingVine(610, 95, 0x818cf8);
+        this.caveEnv.createGlowingVine(920, 120, 0x22d3ee);
+        this.caveEnv.createGlowingVine(1260, 105, 0xfbbf24);
 
-        // Suelo de entrada y plataforma de retirada
-        this.createPlatform(210, 520, 420, 40, 0x1b1429);
-        this.createPlatform(260, 390, 150, 20, 0x2b1d3d);
+        // Suelo de entrada y saliente táctico de retirada
+        this.createPlatform(210, 520, 420, 40, 0x131d2e);
+        this.createPlatform(260, 390, 150, 20, 0x1a273d);
 
-        // Plataforma central del Sentry
-        this.createPlatform(750, 470, 460, 30, 0x2b1d3d);
+        // Puente de piedra central donde patrulla el Vigía Corrompido
+        this.createPlatform(750, 470, 460, 30, 0x1a273d);
 
         const sentry = new Sentry(this.scene, 760, 420, 560, 940);
         this.enemiesGroup.add(sentry);
@@ -182,10 +173,18 @@ export class RoomManager {
             this.combatSystem.registerEnemy(sentry);
         }
 
-        // Suelo derecho del Altar Checkpoint
-        this.createPlatform(1260, 520, 360, 40, 0x1b1429);
+        // Suelo derecho del Altar de Resonancia
+        this.createPlatform(1260, 520, 360, 40, 0x131d2e);
 
-        // Altar de Calabaza / Reliquia Eldritch (Checkpoint)
+        // Hongos bioluminiscentes para leer el combate con claridad
+        this.caveEnv.createMushroomCluster(140, 500, 'emerald', 1.0);
+        this.caveEnv.createMushroomCluster(260, 380, 'cyan', 0.8);
+        this.caveEnv.createMushroomCluster(565, 455, 'indigo', 0.95);
+        this.caveEnv.createMushroomCluster(930, 455, 'cyan', 0.95);
+        this.caveEnv.createMushroomCluster(1125, 500, 'amber', 0.9);
+        this.caveEnv.createMushroomCluster(1310, 500, 'emerald', 1.05);
+
+        // Altar de Resonancia (Checkpoint)
         this.createCheckpoint(1180, 468);
 
         this.createDoor(36, 460, 1, 1180, 450, false);
@@ -194,13 +193,19 @@ export class RoomManager {
 
     buildRoom3(roomWidth) {
         for (let x = 160; x < roomWidth; x += 220) {
-            this.createGothicArch(x, 260, 110, 520, 0.9);
-            this.createHangingLantern(x, 70, x % 440 === 160 ? 0xff6b00 : 0xe11d48);
+            this.caveEnv.createCaveRockArch(x, 260, 118, 520, 0.9);
+            this.caveEnv.createGlowingVine(x, 85 + (x % 45), x % 440 === 160 ? 0x818cf8 : 0x22d3ee);
         }
 
-        // Arena del Altar
-        this.createPlatform(roomWidth / 2, 520, roomWidth, 40, 0x1b1429);
-        this.createPlatform(12, 260, 24, 520, 0x1b1429);
+        // Suelo de la Cámara del Trono Sumergido
+        this.createPlatform(roomWidth / 2, 520, roomWidth, 40, 0x131d2e);
+        this.createPlatform(12, 260, 24, 520, 0x131d2e);
+
+        // Cúmulos bioluminiscentes a los lados de la arena para no estorbar los avisos del jefe
+        this.caveEnv.createMushroomCluster(95, 500, 'cyan', 1.2);
+        this.caveEnv.createMushroomCluster(340, 500, 'indigo', 0.9);
+        this.caveEnv.createMushroomCluster(680, 500, 'indigo', 0.9);
+        this.caveEnv.createMushroomCluster(940, 500, 'emerald', 1.15);
 
         this.exitDoorRoom3 = this.createDoor(
             roomWidth - 36,
@@ -221,7 +226,7 @@ export class RoomManager {
                 () => {
                     this.unsealRoom3Exit();
                     if (this.scene.showNotification) {
-                        this.scene.showNotification('¡ABERRACIÓN ABISAL PURGADA! PORTAL ABIERTO');
+                        this.scene.showNotification('¡EL CANTO SE HA QUEBRADO! EL PASO ESTÁ ABIERTO');
                     }
                 }
             );
@@ -235,96 +240,34 @@ export class RoomManager {
 
     createPlatform(x, y, width, height, color) {
         const rect = this.scene.add.rectangle(x, y, width, height, color);
-        rect.setStrokeStyle(2, 0x4c1d95);
+        rect.setStrokeStyle(2, 0x1e293b);
         this.scene.physics.add.existing(rect, true);
         this.platforms.add(rect);
 
-        // Detalle gótico superior con espinas y runas
-        const trim = this.scene.add.graphics();
-        trim.setDepth(2);
-        trim.lineStyle(2, 0xff7b00, 0.35);
-        trim.strokeRect(x - width / 2 + 2, y - height / 2 + 2, width - 4, 4);
-        this.decorations.push(trim);
-
+        this.caveEnv.decorateCavePlatform(x, y, width, height);
         return rect;
     }
 
-    createGothicArch(x, y, width, height, scrollFactor) {
-        const gfx = this.scene.add.graphics();
-        gfx.setScrollFactor(scrollFactor);
-        gfx.setDepth(-12);
-
-        const left = x - width / 2;
-        const right = x + width / 2;
-        const top = y - height / 2;
-        const bottom = y + height / 2;
-
-        // Columnas góticas oscuras
-        gfx.fillStyle(0x110b1c, 0.9);
-        gfx.fillRect(left, top + 60, 20, height - 60);
-        gfx.fillRect(right - 20, top + 60, 20, height - 60);
-
-        // Arco apuntado superior con espinas
-        gfx.lineStyle(4, 0x2a1842, 0.95);
-        gfx.beginPath();
-        gfx.moveTo(left + 10, top + 65);
-        gfx.lineTo(x, top);
-        gfx.lineTo(right - 10, top + 65);
-        gfx.strokePath();
-
-        // Rosetón / símbolo ocular en la cúspide del arco
-        gfx.strokeCircle(x, top + 38, 12);
-        gfx.fillStyle(0xff6b00, 0.25);
-        gfx.fillCircle(x, top + 38, 5);
-
-        this.decorations.push(gfx);
-        return gfx;
-    }
-
-    createHangingLantern(x, y, flameColor) {
-        const chain = this.scene.add.rectangle(x, y / 2, 2, y, 0x3b2754);
-        chain.setDepth(-8);
-
-        const cage = this.scene.add.rectangle(x, y, 16, 22, 0x0d0814);
-        cage.setStrokeStyle(2, 0x6b21a8);
-        cage.setDepth(-7);
-
-        // Fuego fatuo parpadeante de Halloween
-        const flame = this.scene.add.circle(x, y + 1, 5, flameColor, 0.95);
-        flame.setDepth(-6);
-
-        const glow = this.scene.add.circle(x, y + 1, 22, flameColor, 0.16);
-        glow.setDepth(-9);
-
-        this.scene.tweens.add({
-            targets: [flame, glow],
-            scaleX: 1.28,
-            scaleY: 0.85,
-            alpha: 0.65,
-            yoyo: true,
-            repeat: -1,
-            duration: Phaser.Math.Between(240, 420)
-        });
-
-        this.decorations.push(chain, cage, flame, glow);
-    }
-
     createDoor(x, y, targetRoom, targetX, targetY, isSealed) {
-        const fillColor = isSealed ? 0x2b0918 : 0x0f172a;
-        const strokeColor = isSealed ? 0xe11d48 : 0x22d3ee;
+        const fillColor = isSealed ? 0x260c19 : 0x0b1a2a;
+        const strokeColor = isSealed ? 0xe11d48 : 0x2dd4bf;
 
-        const door = this.scene.add.rectangle(x, y, 38, 82, fillColor);
+        // Marco de piedra tallada del pasaje subterráneo
+        const door = this.scene.add.rectangle(x, y, 40, 84, fillColor);
         door.setStrokeStyle(3, strokeColor);
 
-        const innerLine = this.scene.add.ellipse(x, y, 16, 58, strokeColor, 0.75);
-        this.decorations.push(innerLine);
+        const innerAura = this.scene.add.ellipse(x, y, 18, 60, strokeColor, 0.72);
+        const outerGlow = this.scene.add.circle(x, y, 42, strokeColor, 0.14);
+        outerGlow.setDepth(-2);
+        this.decorations.push(innerAura, outerGlow);
 
         this.scene.physics.add.existing(door, true);
         door.targetRoom = targetRoom;
         door.targetX = targetX;
         door.targetY = targetY;
         door.isSealed = isSealed;
-        door.innerLine = innerLine;
+        door.innerLine = innerAura;
+        door.outerGlow = outerGlow;
 
         this.doors.add(door);
         return door;
@@ -334,50 +277,58 @@ export class RoomManager {
         this.isRoom3ExitSealed = false;
         if (this.exitDoorRoom3) {
             this.exitDoorRoom3.isSealed = false;
-            this.exitDoorRoom3.setFillStyle(0x0f172a);
-            this.exitDoorRoom3.setStrokeStyle(3, 0x22d3ee);
+            this.exitDoorRoom3.setFillStyle(0x0b1a2a);
+            this.exitDoorRoom3.setStrokeStyle(3, 0x2dd4bf);
             if (this.exitDoorRoom3.innerLine) {
-                this.exitDoorRoom3.innerLine.setFillStyle(0x22d3ee, 0.85);
+                this.exitDoorRoom3.innerLine.setFillStyle(0x2dd4bf, 0.85);
+            }
+            if (this.exitDoorRoom3.outerGlow) {
+                this.exitDoorRoom3.outerGlow.setFillStyle(0x2dd4bf, 0.2);
             }
         }
     }
 
+    /**
+     * Crea el Altar de Resonancia (Piedra Rúnica ancestral con luz cálida).
+     */
     createCheckpoint(x, y) {
         const isActive =
             this.checkpointData.activated &&
             this.checkpointData.roomId === this.currentRoomId;
 
-        const strokeColor = isActive ? 0x22d3ee : 0xff7b00;
-        const eyeColor = isActive ? 0x22d3ee : 0xff6b00;
+        const strokeColor = isActive ? 0xfbbf24 : 0x2dd4bf;
+        const coreColor = isActive ? 0xfef08a : 0x64748b;
 
-        // Pedestal del Altar Eldritch
-        const obelisk = this.scene.add.rectangle(x, y + 6, 28, 52, 0x160d24);
-        obelisk.setStrokeStyle(2, strokeColor);
+        // Monolito de piedra rúnica
+        const monolith = this.scene.add.rectangle(x, y + 6, 30, 54, 0x132033);
+        monolith.setStrokeStyle(2, strokeColor);
 
-        // Reliquia de Calabaza / Cráneo Rúnico de Halloween sobre el altar
-        const pumpkinRelic = this.scene.add.ellipse(x, y - 22, 26, 20, 0x2a1215);
-        pumpkinRelic.setStrokeStyle(2, strokeColor);
+        // Cristal/eco flotante sobre el monolito
+        const crystal = this.scene.add.rectangle(x, y - 28, 14, 14, coreColor);
+        crystal.setRotation(Math.PI / 4);
+        crystal.setStrokeStyle(2, strokeColor);
 
-        // Ojos triangulares brillantes de la reliquia
-        const relicGfx = this.scene.add.graphics();
-        const drawRelicFace = (color) => {
-            relicGfx.clear();
-            relicGfx.fillStyle(color, 1);
-            relicGfx.fillTriangle(x - 7, y - 22, x - 4, y - 27, x - 2, y - 22);
-            relicGfx.fillTriangle(x + 2, y - 22, x + 4, y - 27, x + 7, y - 22);
-            relicGfx.fillRect(x - 5, y - 18, 10, 2);
-        };
-        drawRelicFace(eyeColor);
+        const halo = this.scene.add.circle(x, y - 28, 28, strokeColor, isActive ? 0.24 : 0.1);
+        halo.setDepth(-2);
 
-        this.decorations.push(pumpkinRelic, relicGfx);
+        this.scene.tweens.add({
+            targets: crystal,
+            y: y - 34,
+            yoyo: true,
+            repeat: -1,
+            duration: 1400,
+            ease: 'Sine.easeInOut'
+        });
 
-        this.scene.physics.add.existing(obelisk, true);
-        obelisk.pumpkinRelic = pumpkinRelic;
-        obelisk.drawRelicFace = drawRelicFace;
-        obelisk.spawnX = x;
-        obelisk.spawnY = y - 16;
+        this.decorations.push(crystal, halo);
 
-        this.checkpoints.add(obelisk);
+        this.scene.physics.add.existing(monolith, true);
+        monolith.crystal = crystal;
+        monolith.halo = halo;
+        monolith.spawnX = x;
+        monolith.spawnY = y - 16;
+
+        this.checkpoints.add(monolith);
     }
 
     handleCheckpointOverlap(player, checkpoint) {
@@ -402,28 +353,29 @@ export class RoomManager {
             activated: true
         };
 
-        checkpoint.setStrokeStyle(3, 0x22d3ee);
-        if (checkpoint.pumpkinRelic) {
-            checkpoint.pumpkinRelic.setStrokeStyle(2, 0x22d3ee);
+        checkpoint.setStrokeStyle(3, 0xfbbf24);
+        if (checkpoint.crystal) {
+            checkpoint.crystal.setFillStyle(0xfef08a);
+            checkpoint.crystal.setStrokeStyle(2, 0xfbbf24);
         }
-        if (checkpoint.drawRelicFace) {
-            checkpoint.drawRelicFace(0x22d3ee);
+        if (checkpoint.halo) {
+            checkpoint.halo.setFillStyle(0xfbbf24, 0.28);
         }
 
-        const ring = this.scene.add.circle(checkpoint.x, checkpoint.y - 22, 14);
-        ring.setStrokeStyle(3, 0x22d3ee);
+        const ring = this.scene.add.circle(checkpoint.x, checkpoint.y - 28, 14);
+        ring.setStrokeStyle(3, 0xfbbf24);
 
         this.scene.tweens.add({
             targets: ring,
-            scaleX: 3.5,
-            scaleY: 3.5,
+            scaleX: 3.6,
+            scaleY: 3.6,
             alpha: 0,
-            duration: 450,
+            duration: 480,
             onComplete: () => ring.destroy()
         });
 
         if (this.scene.showNotification) {
-            this.scene.showNotification('ALTAR ELDRITCH CONSAGRADO');
+            this.scene.showNotification('PIEDRA DE RESONANCIA DESPERTADA');
         }
     }
 
@@ -432,7 +384,7 @@ export class RoomManager {
 
         if (door.isSealed) {
             if (this.scene.showNotification) {
-                this.scene.showNotification('SELLO ABISAL ACTIVO - DERROTA AL SHARD KEEPER');
+                this.scene.showNotification('EL CANTO SELLA EL PASO — PURGA AL GUARDIÁN');
             }
             return;
         }
@@ -459,7 +411,7 @@ export class RoomManager {
             this.scene.updateHUD();
         }
         if (this.scene.showNotification) {
-            this.scene.showNotification('ALMA RESTAURADA EN EL ALTAR');
+            this.scene.showNotification('EL ECO TE DEVUELVE AL ALTAR DE LUZ');
         }
     }
 }

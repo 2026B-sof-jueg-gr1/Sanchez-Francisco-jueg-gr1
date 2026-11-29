@@ -70,11 +70,11 @@ export class ShardKeeper extends Phaser.Physics.Arcade.Sprite {
 
         const gfx = scene.make.graphics({ x: 0, y: 0, add: false });
 
-        // Silueta orgánica colosal estilo Dredge (68x80)
+        // Silueta orgánica corrompida de caverna (68x80)
         gfx.fillStyle(0x11071a, 1);
         gfx.fillEllipse(34, 44, 50, 66);
 
-        // Corona de cuernos óseos y espinas dorsales
+        // Corona ósea y espinas dorsales
         gfx.fillStyle(0x3b1331, 1);
         gfx.fillTriangle(14, 18, 8, 0, 26, 14);
         gfx.fillTriangle(28, 12, 36, 0, 44, 14);
@@ -88,14 +88,14 @@ export class ShardKeeper extends Phaser.Physics.Arcade.Sprite {
         gfx.fillStyle(0x060309, 1);
         gfx.fillRect(28, 34, 18, 26);
 
-        // Colmillos asimétricos en las fauces del torso
+        // Colmillos asimétricos
         gfx.fillStyle(0xe2e8f0, 1);
         for (let i = 0; i < 4; i++) {
             gfx.fillTriangle(28, 36 + i * 6, 35, 39 + i * 6, 28, 42 + i * 6);
             gfx.fillTriangle(46, 36 + i * 6, 39, 39 + i * 6, 46, 42 + i * 6);
         }
 
-        // Racimo de ojos abisales (Naranja Halloween, Carmesí y Amarillo enfermizo)
+        // Racimo de ojos corruptos por el Canto
         const eyes = [
             { x: 42, y: 20, r: 5.5, c: 0xff6b00 },
             { x: 30, y: 18, r: 4, c: 0xe11d48 },
@@ -120,12 +120,12 @@ export class ShardKeeper extends Phaser.Physics.Arcade.Sprite {
             return;
         }
 
-        // Activar Fase 2 (Luna de Sangre) al 50% de vida o menos (<= 4 HP)
+        // Activar Fase 2 al 50% de vida o menos (<= 4 HP)
         if (this.hp <= Math.ceil(this.maxHp / 2) && !this.isPhase2) {
             this.isPhase2 = true;
             this.moveSpeed = 185;
             if (this.scene.showNotification) {
-                this.scene.showNotification('¡FASE 2: FURIA DE LA LUNA DE SANGRE!');
+                this.scene.showNotification('¡FASE 2: EL CANTO RESUENA EN LA CAVERNAS!');
             }
             if (this.scene.cameras && this.scene.cameras.main) {
                 this.scene.cameras.main.shake(260, 0.012);
@@ -197,7 +197,7 @@ export class ShardKeeper extends Phaser.Physics.Arcade.Sprite {
         this.facing = deltaX >= 0 ? 1 : -1;
         this.setFlipX(this.facing < 0);
 
-        // 1. Sorpresa A: Teletransporte del Vacío (Blink) detrás del jugador
+        // 1. Teletransporte del Vacío (Blink) detrás del jugador
         if (
             time >= this.nextBlinkAllowedTime &&
             absDistX > 150 &&
@@ -207,7 +207,7 @@ export class ShardKeeper extends Phaser.Physics.Arcade.Sprite {
             return;
         }
 
-        // 2. Sorpresa B: Erupción de Tentáculos Abisales bajo los pies del jugador
+        // 2. Erupción de Tentáculos desde el suelo de la caverna
         if (time >= this.nextTentacleAllowedTime && absDistX > 95) {
             this.spawnTentacleEruption(time, player.x);
             if (this.isPhase2) {
@@ -459,7 +459,7 @@ export class ShardKeeper extends Phaser.Physics.Arcade.Sprite {
                 this.x + Phaser.Math.Between(-24, 24),
                 this.y + Phaser.Math.Between(-30, 30),
                 Phaser.Math.Between(5, 10),
-                i % 2 === 0 ? 0xff6b00 : 0x22d3ee
+                i % 2 === 0 ? 0xfbbf24 : 0x22d3ee
             );
 
             this.scene.tweens.add({

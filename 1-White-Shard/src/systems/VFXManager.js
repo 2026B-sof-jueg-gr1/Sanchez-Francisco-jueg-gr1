@@ -4,52 +4,83 @@ import { GAME_HEIGHT } from '../constants.js';
 export class VFXManager {
     constructor(scene) {
         this.scene = scene;
-        this.ambientParticles = [];
+        this.fireflies = [];
+        this.spores = [];
         this.fogLayers = [];
         this.isHitStopActive = false;
         this.hitStopTimeoutId = null;
     }
 
+    /**
+     * Genera la atmósfera viva dentro de la cueva:
+     * niebla húmeda subterránea, esporas bioluminiscentes y luciérnagas con halo de luz.
+     */
     spawnRoomAmbientParticles(roomWidth = 1280) {
         this.clearAmbientParticles();
 
-        // Niebla abisal flotante a ras de suelo
+        // 1. Niebla subterránea húmeda a ras de suelo
         for (let f = 0; f < 8; f++) {
             const fogX = Phaser.Math.Between(80, roomWidth - 80);
-            const fogY = GAME_HEIGHT - Phaser.Math.Between(18, 65);
+            const fogY = GAME_HEIGHT - Phaser.Math.Between(16, 60);
             const fog = this.scene.add.ellipse(
                 fogX,
                 fogY,
-                Phaser.Math.Between(180, 320),
-                Phaser.Math.Between(28, 52),
-                f % 2 === 0 ? 0x1e112a : 0x0f172a,
-                0.32
+                Phaser.Math.Between(190, 340),
+                Phaser.Math.Between(26, 48),
+                f % 2 === 0 ? 0x0b1e2d : 0x0c1626,
+                0.34
             );
             fog.setDepth(-4);
-            fog.vx = Phaser.Math.FloatBetween(-14, 14);
+            fog.vx = Phaser.Math.FloatBetween(-12, 12);
             fog.roomWidth = roomWidth;
             this.fogLayers.push(fog);
         }
 
-        // Brasas de Halloween (#ff6b00), esporas carmesí (#e11d48) y fuegos fatuos (#22d3ee)
-        const count = 30;
-        const palette = [0xff6b00, 0xe11d48, 0x22d3ee, 0xa855f7];
+        // 2. Luciérnagas doradas y cian flotando con luz propia
+        const fireflyCount = 24;
+        for (let i = 0; i < fireflyCount; i++) {
+            const x = Phaser.Math.Between(30, roomWidth - 30);
+            const y = Phaser.Math.Between(65, GAME_HEIGHT - 70);
+            const isWarm = i % 3 !== 0; // Mayoría cálidas doradas, algunas cian bioluminiscentes
+            const coreColor = isWarm ? 0xfef08a : 0xa5f3fc;
+            const haloColor = isWarm ? 0xfbbf24 : 0x22d3ee;
 
-        for (let i = 0; i < count; i++) {
-            const x = Phaser.Math.Between(20, roomWidth - 20);
-            const y = Phaser.Math.Between(20, GAME_HEIGHT - 40);
-            const size = Phaser.Math.Between(3, 7);
-            const color = palette[i % palette.length];
+            const halo = this.scene.add.circle(x, y, Phaser.Math.Between(9, 15), haloColor, 0.22);
+            halo.setDepth(-3);
 
-            const particle = this.scene.add.rectangle(x, y, size, size, color, 0.65);
-            particle.setRotation(Math.PI / 4);
-            particle.setDepth(-5);
+            const core = this.scene.add.circle(x, y, Phaser.Math.FloatBetween(1.8, 3.0), coreColor, 0.95);
+            core.setDepth(-2);
 
-            particle.vx = Phaser.Math.FloatBetween(-12, 12);
-            particle.vy = Phaser.Math.FloatBetween(-22, -7);
-            particle.roomWidth = roomWidth;
+            this.fireflies.push({
+                core,
+                halo,
+                baseY: y,
+                vx: Phaser.Math.FloatBetween(-16, 16),
+                vy: Phaser.Math.FloatBetween(-8, 8),
+                phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
+                pulseSpeed: Phaser.Math.FloatBetween(0.0025, 0.0055),
+                roomWidth
+            });
+        }
 
-            this.ambientParticles.push(particle);
+        // 3. Esporas diminutas ascendiendo suavemente desde los hongos
+        const sporeCount = 18;
+        const sporePalette = [0x22d3ee, 0x2dd4bf, 0x818cf8];
+        for (let i = 0; i < sporeCount; i++) {
+            const x = Phaser.Math.Between(25, roomWidth - 25);
+            const y = Phaser.Math.Between(120, GAME_HEIGHT - 30);
+            const spore = this.scene.add.circle(
+                x,
+                y,
+                Phaser.Math.FloatBetween(1.5, 2.8),
+                sporePalette[i % sporePalette.length],
+                0.55
+            );
+            spore.setDepth(-5);
+            spore.vx = Phaser.Math.FloatBetween(-7, 7);
+            spore.vy = Phaser.Math.FloatBetween(-18, -6);
+            spore.roomWidth = roomWidth;
+            this.spores.push(spore);
         }
     }
 
@@ -59,23 +90,44 @@ export class VFXManager {
         for (const fog of this.fogLayers) {
             if (!fog || !fog.active) continue;
             fog.x += fog.vx * dt;
-            if (fog.x < -120) fog.x = fog.roomWidth + 120;
-            if (fog.x > fog.roomWidth + 120) fog.x = -120;
+            if (fog.x < -140) fog.x = fog.roomWidth + 140;
+            if (fog.x > fog.roomWidth + 140) fog.x = -140;
         }
 
-        for (const p of this.ambientParticles) {
-            if (!p || !p.active) continue;
+        // Movimiento orgánico y parpadeo suave de las luciérnagas
+        for (const f of this.fireflies) {
+            if (!f.core || !f.core.active) continue;
 
-            p.x += p.vx * dt + Math.sin(time * 0.003 + p.y) * 0.15;
-            p.y += p.vy * dt;
-            p.rotation += 0.5 * dt;
+            const driftX = f.vx * dt + Math.sin(time * 0.0018 + f.phase) * 14 * dt;
+            const driftY = f.vy * dt + Math.cos(time * 0.0022 + f.phase) * 12 * dt;
 
-            if (p.y < -12) {
-                p.y = GAME_HEIGHT + 10;
-                p.x = Phaser.Math.Between(20, p.roomWidth - 20);
+            f.core.x += driftX;
+            f.core.y += driftY;
+
+            if (f.core.x < 10) f.core.x = f.roomWidth - 10;
+            if (f.core.x > f.roomWidth - 10) f.core.x = 10;
+            if (f.core.y < 55) f.core.y = GAME_HEIGHT - 75;
+            if (f.core.y > GAME_HEIGHT - 55) f.core.y = 65;
+
+            f.halo.setPosition(f.core.x, f.core.y);
+
+            const pulse = 0.55 + 0.45 * Math.sin(time * f.pulseSpeed + f.phase);
+            f.core.setAlpha(0.4 + pulse * 0.6);
+            f.halo.setAlpha(0.08 + pulse * 0.2);
+            f.halo.setScale(0.85 + pulse * 0.35);
+        }
+
+        for (const s of this.spores) {
+            if (!s || !s.active) continue;
+            s.x += s.vx * dt + Math.sin(time * 0.002 + s.y * 0.05) * 0.14;
+            s.y += s.vy * dt;
+
+            if (s.y < 40) {
+                s.y = GAME_HEIGHT - 20;
+                s.x = Phaser.Math.Between(25, s.roomWidth - 25);
             }
-            if (p.x < 0) p.x = p.roomWidth;
-            if (p.x > p.roomWidth) p.x = 0;
+            if (s.x < 0) s.x = s.roomWidth;
+            if (s.x > s.roomWidth) s.x = 0;
         }
     }
 
@@ -85,16 +137,22 @@ export class VFXManager {
         }
         this.fogLayers = [];
 
-        for (const p of this.ambientParticles) {
-            if (p) p.destroy();
+        for (const f of this.fireflies) {
+            if (f.core) f.core.destroy();
+            if (f.halo) f.halo.destroy();
         }
-        this.ambientParticles = [];
+        this.fireflies = [];
+
+        for (const s of this.spores) {
+            if (s) s.destroy();
+        }
+        this.spores = [];
     }
 
     spawnDashGhost(x, y, flipX) {
-        const ghost = this.scene.add.image(x, y, 'player_astral_hunter');
+        const ghost = this.scene.add.image(x, y, 'player_koda');
         ghost.setFlipX(flipX);
-        ghost.setTint(0x22d3ee);
+        ghost.setTint(0x2dd4bf);
         ghost.setAlpha(0.55);
         ghost.setDepth(17);
 
@@ -114,7 +172,7 @@ export class VFXManager {
                 x + Phaser.Math.Between(-18, 18),
                 y + Phaser.Math.Between(-28, 28),
                 Phaser.Math.Between(8, 16),
-                i % 2 === 0 ? 0x11071a : 0xff6b00,
+                i % 2 === 0 ? 0x0d111d : 0x818cf8,
                 0.8
             );
             puff.setDepth(35);
@@ -132,6 +190,9 @@ export class VFXManager {
         }
     }
 
+    /**
+     * Destello armónico dorado/cian al ejecutar un Parry con el Escudo Sagrado + Hit-Stop de 65 ms.
+     */
     triggerParryEffect(x, y) {
         if (this.scene.cameras && this.scene.cameras.main) {
             this.scene.cameras.main.shake(120, 0.008);
@@ -141,10 +202,10 @@ export class VFXManager {
         ring.setStrokeStyle(4, 0x22d3ee, 1);
         ring.setDepth(50);
 
-        const pumpkinStar = this.scene.add.rectangle(x, y, 20, 20);
-        pumpkinStar.setStrokeStyle(3, 0xff7b00, 1);
-        pumpkinStar.setRotation(Math.PI / 4);
-        pumpkinStar.setDepth(51);
+        const lightSeal = this.scene.add.rectangle(x, y, 20, 20);
+        lightSeal.setStrokeStyle(3, 0xfbbf24, 1);
+        lightSeal.setRotation(Math.PI / 4);
+        lightSeal.setDepth(51);
 
         this.scene.tweens.add({
             targets: ring,
@@ -156,36 +217,34 @@ export class VFXManager {
         });
 
         this.scene.tweens.add({
-            targets: pumpkinStar,
-            scaleX: 2.4,
-            scaleY: 2.4,
+            targets: lightSeal,
+            scaleX: 2.5,
+            scaleY: 2.5,
             rotation: Math.PI,
             alpha: 0,
             duration: 230,
-            onComplete: () => pumpkinStar.destroy()
+            onComplete: () => lightSeal.destroy()
         });
 
         for (let i = 0; i < 8; i++) {
             const angle = (Math.PI * 2 * i) / 8;
-            const shard = this.scene.add.rectangle(
+            const spark = this.scene.add.circle(
                 x,
                 y,
-                6,
-                6,
-                i % 2 === 0 ? 0x22d3ee : 0xff7b00
+                3.5,
+                i % 2 === 0 ? 0x22d3ee : 0xfef08a
             );
-            shard.setRotation(angle);
-            shard.setDepth(50);
+            spark.setDepth(50);
 
             this.scene.tweens.add({
-                targets: shard,
-                x: x + Math.cos(angle) * 48,
-                y: y + Math.sin(angle) * 48,
+                targets: spark,
+                x: x + Math.cos(angle) * 50,
+                y: y + Math.sin(angle) * 50,
                 alpha: 0,
                 scaleX: 0.2,
                 scaleY: 0.2,
-                duration: 240,
-                onComplete: () => shard.destroy()
+                duration: 260,
+                onComplete: () => spark.destroy()
             });
         }
 
