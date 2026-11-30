@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="DEATH SONG: El Último Eco — Videojuego indie 2D de acción, plataformas y combate con Parry en Phaser 3, inspirado en la leyenda de The Death Song Cave."
+  />
+  <meta name="theme-color" content="#060711" />
+  <title>DEATH SONG: El Último Eco — Escaparate Oficial</title>
+
+  <!-- Tipografías auditadas en Misión 2 (Google Fonts — Licencia SIL OFL 1.1) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Hojas de estilo modulares de la Landing Page -->
+  <link rel="stylesheet" href="./landing/base.css" />
+  <link rel="stylesheet" href="./landing/effects.css" />
+
+  <!-- Íconos vectoriales auditados en Misión 2 (Lucide Icons — Licencia ISC vía jsDelivr CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+
+  <!-- Motores nativos de atmósfera, scroll interactivo y visor modal -->
+  <script src="./landing/atmosphere.js" defer></script>
+  <script src="./landing/scroll-fx.js" defer></script>
+</head>
+<body>
+  <!-- =========================================================================
+       ANCLA SUPERIOR REAL (#inicio) FUERA DEL HERO STICKY
+       Garantiza que "Volver al Umbral" y la marca del navbar suban hasta arriba
+       ========================================================================= -->
+  <div id="inicio" class="page-top-anchor" aria-hidden="true"></div>
+
+  <!-- =========================================================================
+       FONDO ANIMADO CONTINUO (position: fixed; inset: 0; z-index: -1)
+       Estilo Avowed: niebla púrpura/violeta/cian/azul/verde tenue y lenta +
+       canvas de puntitos brillantes. Se revela al bajar y pasar el Hero inicial
+       y permanece visible de forma continua a lo largo de toda la página.
+       ========================================================================= -->
+  <div class="atmosphere-backdrop" id="atmosphere-backdrop" aria-hidden="true">
+    <div class="mist-layer">
+      <div class="mist-blob mist-blob--purple"></div>
+      <div class="mist-blob mist-blob--cyan"></div>
+      <div class="mist-blob mist-blob--violet"></div>
+      <div class="mist-blob mist-blob--blue"></div>
+      <div class="mist-blob mist-blob--emerald"></div>
+    </div>
+    <canvas id="fireflies-canvas"></canvas>
+    <div class="atmosphere-grain"></div>
+  </div>
+
+  <!-- =========================================================================
+       BARRA DE NAVEGACIÓN MINIMALISTA (Visible al descender más allá del Hero)
+       ========================================================================= -->
+  <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+    <div class="site-nav__inner container">
+      <a href="#inicio" class="site-nav__brand" data-scroll-top aria-label="Volver al inicio de DEATH SONG">
+        <span class="site-nav__sigil" aria-hidden="true"></span>
+        <span class="site-nav__title">DEATH SONG</span>
+      </a>
+
+      <ul class="site-nav__links">
+        <li><a href="#leyenda">Leyenda</a></li>
+        <li><a href="#codice">Códice</a></li>
+        <li><a href="#combate">Combate</a></li>
+        <li><a href="#galeria">Galería</a></li>
+        <li><a href="#creditos">Muro de Honor</a></li>
+      </ul>
+
+      <a
+        href="https://2026b-sof-jueg-gr1.github.io/Sanchez-Francisco-jueg-gr1/1-White-Shard/"
+        class="btn btn--nav-play"
+      >
+        <i data-lucide="play" aria-hidden="true"></i>
+        <span>Jugar</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       CONTROL FLOTANTE DE AUDIO AMBIENTAL (Pista exclusiva del escaparate web)
+       Coloca tu archivo MP3 en: ./assets/media/ambient-cave.mp3
+       ========================================================================= -->
+  <audio id="ambient-audio" loop preload="none">
+    <source src="./assets/media/ambient-cave.mp3" type="audio/mpeg" />
+  </audio>
+  <button
+    type="button"
+    id="audio-toggle"
+    class="audio-toggle"
+    aria-pressed="false"
+    aria-label="Activar música ambiental de la caverna"
+    title="Música ambiental de la caverna"
+  >
+    <span class="audio-toggle__pulse" aria-hidden="true"></span>
+    <i data-lucide="volume-x" class="audio-toggle__icon audio-toggle__icon--muted" aria-hidden="true"></i>
+    <i data-lucide="volume-2" class="audio-toggle__icon audio-toggle__icon--active" aria-hidden="true"></i>
+    <span class="audio-toggle__label">Eco Ambiental</span>
+  </button>
+
+  <!-- =========================================================================
+       SECCIÓN 1: HERO INMERSIVO ANCLADO — "EL UMBRAL"
+       Efecto Telón (Slay the Princess): se mantiene fijo mientras el contenido
+       inferior sube y lo cubre, revelando el fondo animado continuo detrás.
+       ========================================================================= -->
+  <header class="hero" data-hero-curtain>
+    <!--
+      =========================================================================
+      COLOCA AQUÍ TU IMAGEN DE FONDO INICIAL (PANTALLA COMPLETA)
+      1. Guarda tu archivo en: ./assets/media/hero-bg.webp
+      2. Si usas .png o .jpg, reemplaza únicamente la ruta en src="" abajo.
+      3. Resolución recomendada: 1920x1080 (16:9).
+      Mientras el archivo no exista, se mostrará el arte oscuro de respaldo.
+      =========================================================================
+    -->
+    <div class="hero__media" aria-hidden="true">
+      <img
+        src="./assets/media/The_shield_and_sword.jpg"
+        alt=""
+        class="hero__bg-image"
+        decoding="async"
+        data-hero-bg
+      />
+      <div class="hero__fallback-art">
+        <div class="hero__cosmic-eye"></div>
+        <div class="hero__cavern-arch"></div>
+      </div>
+      <div class="hero__vignette"></div>
+    </div>
+
+    <div class="hero__content container">
+      <div class="hero__eyebrow">
+        <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+        <span>Vertical Slice Interactivo · Phaser 3</span>
+      </div>
+
+      <h1 class="hero__title">
+        <span class="hero__title-main">DEATH SONG</span>
+        <span class="hero__title-sub">El Último Eco</span>
+      </h1>
+
+      <p class="hero__tagline">
+        Algunos cantos no llaman a la batalla. Te ruegan que huyas.
+      </p>
+
+      <p class="hero__logline">
+        Despierto en el fondo de una cueva que deforma el cielo, un guerrero sin memoria y una pequeña luz atrapada en su escudo deben sobrevivir a la frecuencia que convierte a su tribu en monstruos, antes de que el último eco del Canto de la Muerte reclame a quien juró proteger.
+      </p>
+
+      <div class="hero__actions">
+        <a
+          href="https://2026b-sof-jueg-gr1.github.io/Sanchez-Francisco-jueg-gr1/1-White-Shard/"
+          class="btn btn--play-giant"
+        >
+          <span class="btn__glow" aria-hidden="true"></span>
+          <i data-lucide="swords" aria-hidden="true"></i>
+          <span>Descender y Jugar</span>
+        </a>
+
+        <a href="#leyenda" class="btn btn--ghost">
+          <span>Explorar la leyenda</span>
+          <i data-lucide="chevron-down" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div class="hero__meta">
+        <span><i data-lucide="keyboard" aria-hidden="true"></i> Juego 100% en navegador</span>
+        <span><i data-lucide="shield" aria-hidden="true"></i> Combate de Parry &amp; Riposte</span>
+        <span><i data-lucide="sparkles" aria-hidden="true"></i> Arte y Audio Procedural</span>
+      </div>
+    </div>
+
+    <a href="#leyenda" class="hero__scroll-cue" aria-label="Bajar a la premisa del juego">
+      <span class="hero__scroll-text">Desciende</span>
+      <span class="hero__scroll-line" aria-hidden="true"></span>
+    </a>
+  </header>
+
+  <!-- =========================================================================
+       TELÓN PRINCIPAL (<main> cubre la imagen del Hero al bajar y deja ver
+       a través de su velo translúcido el fondo animado fijo de niebla y puntos)
+       IMPORTANTE: Sin overflow: hidden para preservar position: sticky del libro
+       ========================================================================= -->
+  <main class="curtain-wrapper" data-curtain-wrapper>
+    <!-- =======================================================================
+         SECCIÓN 2: PREMISA / LORE PÚBLICO Y PROPÓSITO EDUCATIVO
+         Efecto Revelado Progresivo al Scroll (estilo Dune: Spice Wars)
+         ======================================================================= -->
+    <section id="leyenda" class="section section--lore">
+      <div class="container">
+        <header class="section-header" data-reveal>
+          <span class="section-eyebrow">I · La Voz en la Grieta</span>
+          <h2 class="section-title">Escucha el Eco Antes de Empuñar el Filo</h2>
+          <div class="section-divider" aria-hidden="true">
+            <span></span>
+            <i data-lucide="sparkles"></i>
+            <span></span>
+          </div>
+        </header>
+
+        <div class="lore-grid">
+          <!-- Columna A: Sinopsis Pública (Misión 1, 4.1 — Libre de spoilers) -->
+          <article class="lore-story card-obsidian" data-reveal data-reveal-delay="1">
+            <div class="lore-story__quote-mark" aria-hidden="true">“</div>
+            <p class="lore-story__lead">
+              En las profundidades del río Wisconsin yace una caverna donde la piedra se abre hacia cielos imposibles. Despiertas entre escombros y luciérnagas sin recordar cómo llegaste ahí, con una espada ritual, un escudo sagrado y una pequeña luz que promete no dejarte solo.
+            </p>
+            <p class="lore-story__body">
+              Quienes cayeron antes entonaron el <em>Canto de la Muerte</em> para advertir a los suyos que no bajaran. Escucha las señales, domina tu calma bajo presión y descubre qué —o a quién— bajaste a salvar antes de que la oscuridad silencie el último eco.
+            </p>
+            <div class="lore-story__footer">
+              <span class="lore-tag">
+                <i data-lucide="compass" aria-hidden="true"></i>
+                Acción y Plataformas 2D
+              </span>
+              <span class="lore-tag">
+                <i data-lucide="feather" aria-hidden="true"></i>
+                Inspirado en The Death Song Cave
+              </span>
+            </div>
+          </article>
+
+          <!-- Columna B: Propósito Educativo (Resonancia Ludonarrativa) -->
+          <div class="purpose-panel" data-reveal data-reveal-delay="2">
+            <div class="purpose-panel__intro">
+              <span class="mono-label mono-label--purple">Resonancia Ludonarrativa</span>
+              <h3>Aprender sin Castigo: Calma, Empatía y Honestidad</h3>
+              <p>
+                <strong>DEATH SONG: El Último Eco</strong> fusiona un combate exigente con la práctica real de la <strong>inteligencia emocional bajo presión</strong> y la <strong>honestidad frente al autoengaño</strong>. Cada mecánica traduce una decisión interna en acción tangible:
+              </p>
+            </div>
+
+            <div class="purpose-cards">
+              <article class="purpose-card" data-reveal data-reveal-delay="1">
+                <div class="purpose-card__icon purpose-card__icon--purple">
+                  <i data-lucide="eye" aria-hidden="true"></i>
+                </div>
+                <div class="purpose-card__content">
+                  <h4>Escucha Activa y Atención Plena</h4>
+                  <p>
+                    La frecuencia enemiga abruma, pero la luz de tu escudo la traduce en destellos claros. Detener el pánico para leer el patrón real sustituye a machacar botones a ciegas.
+                  </p>
+                </div>
+              </article>
+
+              <article class="purpose-card" data-reveal data-reveal-delay="2">
+                <div class="purpose-card__icon purpose-card__icon--cyan">
+                  <i data-lucide="shield" aria-hidden="true"></i>
+                </div>
+                <div class="purpose-card__content">
+                  <h4>Control de Impulsos Bajo Presión</h4>
+                  <p>
+                    Las reliquias rechazan la furia descontrolada. Esperar hasta el instante exacto para ejecutar el <em>Parry</em> convierte la serenidad en tu arma más poderosa: el <em>Riposte</em>.
+                  </p>
+                </div>
+              </article>
+
+              <article class="purpose-card" data-reveal data-reveal-delay="3">
+                <div class="purpose-card__icon purpose-card__icon--crimson">
+                  <i data-lucide="wind" aria-hidden="true"></i>
+                </div>
+                <div class="purpose-card__content">
+                  <h4>Reconocer Límites y Adaptarse</h4>
+                  <p>
+                    No toda amenaza se enfrenta chocando de frente. Ante ondas inbloqueables, apartarse con el <em>Paso Sombrío</em> enseña flexibilidad cognitiva y madurez táctica.
+                  </p>
+                </div>
+              </article>
+
+              <article class="purpose-card" data-reveal data-reveal-delay="4">
+                <div class="purpose-card__icon purpose-card__icon--emerald">
+                  <i data-lucide="flame" aria-hidden="true"></i>
+                </div>
+                <div class="purpose-card__content">
+                  <h4>Vulnerabilidad y Memoria</h4>
+                  <p>
+                    Tus 4 Fragmentos de Alma y la <em>Hoguera de Recuerdos</em> normalizan el error: caer no humilla, sino que devuelve al punto de calma para observar mejor en el siguiente intento.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECCIÓN 3: EL CÓDICE DEL UMBRAL — LIBRO 3D ANCLADO AL SCROLL
+         Estilo Banishers: permanece fijo en pantalla mientras la rueda del
+         mouse pasa los 5 pliegos y luego continúa el descenso normalmente.
+         ======================================================================= -->
+    <section id="codice" class="codex-section" data-codex-section>
+      <div class="codex-sticky">
+        <div class="container codex-shell">
+          <header class="codex-header" data-reveal>
+            <span class="section-eyebrow">II · Diario del Descenso</span>
+            <h2 class="section-title">El Códice del Umbral</h2>
+            <p class="codex-header__hint">
+              Desplaza la rueda del mouse para pasar cada página del códice; al completar los 5 pliegos continuarás bajando por la página.
+            </p>
+          </header>
+
+          <!-- Escena 3D del Libro Abierto -->
+          <div class="codex-stage" aria-live="polite">
+            <div class="codex-book" data-codex-book data-active-spread="0">
+              <!-- Lomo central y sombra física -->
+              <div class="codex-spine" aria-hidden="true"></div>
+
+              <!-- PÁGINA BASE IZQUIERDA (Pliego I — Ilustración a lápiz 01) -->
+              <div class="codex-base codex-base--left">
+                <div class="codex-page codex-page--sketch">
+                  <span class="codex-page__plate">LÁMINA I · EL DESCENSO</span>
+                  <!-- BOCETO CÓDICE 01: ./assets/media/codex-01-cave.webp -->
+                  <figure class="codex-sketch-frame" data-media-container>
+                    <img
+                      src="./assets/media/codex-01-cave.jpeg"
+                      alt="Boceto a lápiz de la entrada de la caverna junto al río y el cielo fracturado"
+                      class="codex-sketch-img"
+                      loading="lazy"
+                      data-media-img
+                      data-lightbox-item
+                      data-lightbox-caption="Códice · Lámina I — La caverna junto al río Wisconsin donde la piedra se abre hacia cielos imposibles."
+                    />
+                    <div class="media-placeholder media-placeholder--sketch">
+                      <i data-lucide="pen-tool" aria-hidden="true"></i>
+                      <strong>Boceto I · La Grieta del Río</strong>
+                      <span>./assets/media/codex-01-cave.webp</span>
+                      <small>Dibujo a lápiz/carbón · 4:3 · Fondo claro</small>
+                    </div>
+                  </figure>
+                  <span class="codex-page__folio">01</span>
+                </div>
+              </div>
+
+              <!-- PÁGINA BASE DERECHA (Pliego V — Texto final del códice) -->
+              <div class="codex-base codex-base--right">
+                <div class="codex-page codex-page--lore">
+                  <span class="codex-page__chapter">PLIEGO V</span>
+                  <h3 class="codex-page__title">Las Sombras del Umbral</h3>
+                  <p class="codex-page__text">
+                    La frecuencia no distingue entre bestia y cazador. En los túneles patrullan criaturas del bosque deformadas por el pánico y, bajo el cielo rasgado de la arena, aguarda un rastreador cuya agilidad ha sido torcida contra su voluntad.
+                  </p>
+                  <p class="codex-page__text">
+                    Quien combate desde la ira cae ante el primer espejismo; solo quien observa en silencio descubre cuándo resistir y cuándo apartarse.
+                  </p>
+                  <blockquote class="codex-page__margin-note">
+                    “Detrás de cada silueta monstruosa resuena el eco de una vida que no eligió atacar.”
+                  </blockquote>
+                  <span class="codex-page__folio">10</span>
+                </div>
+              </div>
+
+              <!-- HOJA FÍSICA 1 (Frente: Pliego I Texto | Reverso: Pliego II Boceto) -->
+              <div class="codex-leaf" data-codex-leaf="0" style="--leaf-z: 4;">
+                <div class="codex-face codex-face--front">
+                  <div class="codex-page codex-page--lore">
+                    <span class="codex-page__chapter">PLIEGO I</span>
+                    <h3 class="codex-page__title">La Caverna que Deforma el Cielo</h3>
+                    <p class="codex-page__text">
+                      Bajo los acantilados del río Wisconsin se abre una cámara que ya no pertenece del todo a la Tierra. Entre escombros húmedos flotan luciérnagas espectrales, mientras la bóveda de roca se fractura en horizontes abisales donde algo antiguo observa en silencio.
+                    </p>
+                    <p class="codex-page__text">
+                      Despiertas sin memoria entre la piedra rota, aferrando únicamente tu nombre y la certeza tibia de haber descendido para encontrar a alguien.
+                    </p>
+                    <blockquote class="codex-page__margin-note">
+                      “La roca recuerda cada paso que se adentró sin mirar atrás.”
+                    </blockquote>
+                    <span class="codex-page__folio">02</span>
+                  </div>
+                </div>
+                <div class="codex-face codex-face--back">
+                  <div class="codex-page codex-page--sketch">
+                    <span class="codex-page__plate">LÁMINA II · LA ADVERTENCIA</span>
+                    <!-- BOCETO CÓDICE 02: ./assets/media/codex-02-song.webp -->
+                    <figure class="codex-sketch-frame" data-media-container>
+                      <img
+                        src="./assets/media/codex-02-song.webp"
+                        alt="Boceto a lápiz de ecos musicales flotando desde la oscuridad de la caverna"
+                        class="codex-sketch-img"
+                        loading="lazy"
+                        data-media-img
+                        data-lightbox-item
+                        data-lightbox-caption="Códice · Lámina II — El Canto de la Muerte: el himno de advertencia que resuena desde el umbral."
+                      />
+                      <div class="media-placeholder media-placeholder--sketch">
+                        <i data-lucide="pen-tool" aria-hidden="true"></i>
+                        <strong>Boceto II · El Canto de la Muerte</strong>
+                        <span>./assets/media/codex-02-song.webp</span>
+                        <small>Dibujo a lápiz/carbón · 4:3 · Fondo claro</small>
+                      </div>
+                    </figure>
+                    <span class="codex-page__folio">03</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HOJA FÍSICA 2 (Frente: Pliego II Texto | Reverso: Pliego III Boceto) -->
+              <div class="codex-leaf" data-codex-leaf="1" style="--leaf-z: 3;">
+                <div class="codex-face codex-face--front">
+                  <div class="codex-page codex-page--lore">
+                    <span class="codex-page__chapter">PLIEGO II</span>
+                    <h3 class="codex-page__title">El Canto de la Muerte</h3>
+                    <p class="codex-page__text">
+                      Las historias susurran que el himno que brota de la cueva no es una trampa, sino un canto sagrado de despedida. Quienes quedan atrapados por la frecuencia entonan su último aliento para suplicar a los suyos que se alejen del umbral.
+                    </p>
+                    <p class="codex-page__text">
+                      La tragedia más honda de la leyenda nace del amor: al reconocer una voz amada en la penumbra, muchos corren hacia la oscuridad intentando rescatarla.
+                    </p>
+                    <blockquote class="codex-page__margin-note">
+                      “Algunos cantos no llaman a la batalla. Te ruegan que huyas.”
+                    </blockquote>
+                    <span class="codex-page__folio">04</span>
+                  </div>
+                </div>
+                <div class="codex-face codex-face--back">
+                  <div class="codex-page codex-page--sketch">
+                    <span class="codex-page__plate">LÁMINA III · LAS RELIQUIAS</span>
+                    <!-- BOCETO CÓDICE 03: ./assets/media/codex-03-relics.webp -->
+                    <figure class="codex-sketch-frame" data-media-container>
+                      <img
+                        src="./assets/media/codex-03-relics.webp"
+                        alt="Boceto a lápiz de la espada ritual curva y el escudo sagrado del templo"
+                        class="codex-sketch-img"
+                        loading="lazy"
+                        data-media-img
+                        data-lightbox-item
+                        data-lightbox-caption="Códice · Lámina III — La Espada y el Escudo Sagrados que solo responden a un corazón honesto."
+                      />
+                      <div class="media-placeholder media-placeholder--sketch">
+                        <i data-lucide="pen-tool" aria-hidden="true"></i>
+                        <strong>Boceto III · Espada y Escudo</strong>
+                        <span>./assets/media/codex-03-relics.webp</span>
+                        <small>Dibujo a lápiz/carbón · 4:3 · Fondo claro</small>
+                      </div>
+                    </figure>
+                    <span class="codex-page__folio">05</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HOJA FÍSICA 3 (Frente: Pliego III Texto | Reverso: Pliego IV Boceto) -->
+              <div class="codex-leaf" data-codex-leaf="2" style="--leaf-z: 2;">
+                <div class="codex-face codex-face--front">
+                  <div class="codex-page codex-page--lore">
+                    <span class="codex-page__chapter">PLIEGO III</span>
+                    <h3 class="codex-page__title">La Ley de las Reliquias</h3>
+                    <p class="codex-page__text">
+                      Durante generaciones, la Espada y el Escudo descansaron abiertos en el templo de la tribu, custodiados por una ley implacable: no juzgan las promesas que alguien pronuncia en voz alta, sino si ese corazón se miente a sí mismo.
+                    </p>
+                    <p class="codex-page__text">
+                      Solo obedecen a quien las empuña sin vanidad ni odio, con el único propósito de proteger a otro. Si despertaron a tu lado, fue porque reconocieron la verdad de tu promesa.
+                    </p>
+                    <blockquote class="codex-page__margin-note">
+                      “La espada hiere la sombra; el escudo resiste el olvido.”
+                    </blockquote>
+                    <span class="codex-page__folio">06</span>
+                  </div>
+                </div>
+                <div class="codex-face codex-face--back">
+                  <div class="codex-page codex-page--sketch">
+                    <span class="codex-page__plate">LÁMINA IV · EL ANCLA TIBIA</span>
+                    <!-- BOCETO CÓDICE 04: ./assets/media/codex-04-light.webp -->
+                    <figure class="codex-sketch-frame" data-media-container>
+                      <img
+                        src="./assets/media/codex-04-light.webp"
+                        alt="Boceto a lápiz de la pequeña luz del escudo avivando la hoguera de recuerdos"
+                        class="codex-sketch-img"
+                        loading="lazy"
+                        data-media-img
+                        data-lightbox-item
+                        data-lightbox-caption="Códice · Lámina IV — La pequeña luz del escudo avivando la Hoguera de Recuerdos."
+                      />
+                      <div class="media-placeholder media-placeholder--sketch">
+                        <i data-lucide="pen-tool" aria-hidden="true"></i>
+                        <strong>Boceto IV · La Luz y la Hoguera</strong>
+                        <span>./assets/media/codex-04-light.webp</span>
+                        <small>Dibujo a lápiz/carbón · 4:3 · Fondo claro</small>
+                      </div>
+                    </figure>
+                    <span class="codex-page__folio">07</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HOJA FÍSICA 4 (Frente: Pliego IV Texto | Reverso: Pliego V Boceto) -->
+              <div class="codex-leaf" data-codex-leaf="3" style="--leaf-z: 1;">
+                <div class="codex-face codex-face--front">
+                  <div class="codex-page codex-page--lore">
+                    <span class="codex-page__chapter">PLIEGO IV</span>
+                    <h3 class="codex-page__title">La Pequeña Luz y la Hoguera</h3>
+                    <p class="codex-page__text">
+                      Del centro del escudo brota una pequeña esfera cálida que tampoco recuerda quién es, pero siente el impulso sereno de cuidarte. Su voz paciente traduce la frecuencia parasitaria en destellos visibles para que puedas leer cada embestida.
+                    </p>
+                    <p class="codex-page__text">
+                      Al alcanzar los altares de piedra, esa misma luz enciende una Hoguera de Recuerdos: un refugio tibio que impide que la caverna borre lo poco que aún conservas.
+                    </p>
+                    <blockquote class="codex-page__margin-note">
+                      “No temas al silencio de la cueva. Escucha la luz.”
+                    </blockquote>
+                    <span class="codex-page__folio">08</span>
+                  </div>
+                </div>
+                <div class="codex-face codex-face--back">
+                  <div class="codex-page codex-page--sketch">
+                    <span class="codex-page__plate">LÁMINA V · LOS GUARDIANES</span>
+                    <!-- BOCETO CÓDICE 05: ./assets/media/codex-05-guardian.webp -->
+                    <figure class="codex-sketch-frame" data-media-container>
+                      <img
+                        src="./assets/media/codex-05-guardian.webp"
+                        alt="Boceto a lápiz de una criatura del umbral y un guardián veloz bajo el cielo fracturado"
+                        class="codex-sketch-img"
+                        loading="lazy"
+                        data-media-img
+                        data-lightbox-item
+                        data-lightbox-caption="Códice · Lámina V — Las sombras alteradas que aguardan bajo la bóveda fracturada."
+                      />
+                      <div class="media-placeholder media-placeholder--sketch">
+                        <i data-lucide="pen-tool" aria-hidden="true"></i>
+                        <strong>Boceto V · Sombras del Umbral</strong>
+                        <span>./assets/media/codex-05-guardian.webp</span>
+                        <small>Dibujo a lápiz/carbón · 4:3 · Fondo claro</small>
+                      </div>
+                    </figure>
+                    <span class="codex-page__folio">09</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles discretos del Códice (Accesibilidad + Navegación Móvil) -->
+          <div class="codex-controls">
+            <button type="button" id="codex-prev" class="codex-btn" aria-label="Pliego anterior">
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+              <span>Anterior</span>
+            </button>
+
+            <div class="codex-status">
+              <span id="codex-counter" class="codex-counter">PLIEGO 01 / 05</span>
+              <div class="codex-progress-track" aria-hidden="true">
+                <div id="codex-progress-fill" class="codex-progress-fill"></div>
+              </div>
+            </div>
+
+            <button type="button" id="codex-next" class="codex-btn" aria-label="Siguiente pliego">
+              <span>Siguiente</span>
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECCIÓN 4: CARACTERÍSTICAS, COMBATE Y GUÍA VISUAL DE CONTROLES
+         Todos los marcos multimedia son CIRCULARES (1:1, border-radius: 50%)
+         para que su rotación al scroll sea evidente.
+         ======================================================================= -->
+    <section id="combate" class="section section--combat">
+      <div class="container">
+        <header class="section-header" data-reveal>
+          <span class="section-eyebrow">III · Filo, Escudo y Pulso</span>
+          <h2 class="section-title">Domina el Ritmo del Combate</h2>
+          <p class="section-subtitle">
+            Tres cámaras conectadas donde cada encuentro se resuelve leyendo la luz, templando los nervios y eligiendo el gesto preciso.
+          </p>
+        </header>
+
+        <!-- Bloque A: Los 3 Pilares del Juego con Medallones Circulares Giratorios -->
+        <div class="features-stack">
+          <!-- Pilar 1 -->
+          <article class="feature-row" data-reveal>
+            <div class="feature-row__media">
+              <div class="media-orbit-wrap media-orbit-wrap--lg" data-rotate-frame data-rotate-speed="0.24">
+                <div class="rune-frame rune-frame--cyan" aria-hidden="true"></div>
+                <div class="rune-frame rune-frame--inner rune-frame--purple" aria-hidden="true"></div>
+                <!--
+                  ESPACIO MULTIMEDIA 02 — CLIP DE PARRY Y RIPOSTE (1:1 Circular)
+                  Coloca tu video (MP4 H.264 sin audio) en:
+                    - ./assets/media/combat-parry-riposte.mp4
+                    - ./assets/media/combat-parry-poster.webp
+                -->
+                <div class="media-frame media-frame--circle" data-media-container>
+                  <video
+                    class="media-frame__asset"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    poster="./assets/media/combat-parry-poster.webp"
+                    data-media-video
+                  >
+                    <source src="./assets/media/combat-parry-riposte.mp4" type="video/mp4" />
+                  </video>
+                  <div class="media-placeholder">
+                    <span class="media-placeholder__badge">CLIP · PARRY</span>
+                    <i data-lucide="shield" aria-hidden="true"></i>
+                    <strong>Parry Exacto &amp; Riposte</strong>
+                    <code>combat-parry-riposte.mp4</code>
+                    <p>Destello ámbar, bloqueo cian con Hit-Stop y tajo cargado.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="feature-row__body">
+              <span class="mono-label mono-label--cyan">01 · Precisión</span>
+              <h3>Combate de Calma y Precisión</h3>
+              <p>
+                Observa los destellos que tu escudo revela, domina el <em>Parry</em> en el instante exacto y responde con un <em>Riposte</em> devastador.
+              </p>
+              <ul class="feature-bullets">
+                <li><i data-lucide="sparkles" aria-hidden="true"></i> Ventana de <strong>Parry frontal</strong> con anillo cian y pausa de impacto (Hit-Stop).</li>
+                <li><i data-lucide="flame" aria-hidden="true"></i> <strong>Riposte cargado</strong> durante 1.5 segundos tras cada bloqueo perfecto.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Pilar 2 -->
+          <article class="feature-row feature-row--reverse" data-reveal>
+            <div class="feature-row__media">
+              <div class="media-orbit-wrap media-orbit-wrap--lg" data-rotate-frame data-rotate-speed="-0.22">
+                <div class="rune-frame rune-frame--purple" aria-hidden="true"></div>
+                <div class="rune-frame rune-frame--inner rune-frame--emerald" aria-hidden="true"></div>
+                <!--
+                  ESPACIO MULTIMEDIA 03 — CAPTURA DE EXPLORACIÓN Y ALTAR (1:1 Circular)
+                  Coloca tu captura en: ./assets/media/explore-altar.webp
+                -->
+                <div class="media-frame media-frame--circle media-frame--zoomable" data-media-container>
+                  <img
+                    src="./assets/media/explore-altar.jpeg"
+                    alt="Hoguera de Recuerdos encendida en la galería subterránea de DEATH SONG"
+                    class="media-frame__asset"
+                    loading="lazy"
+                    data-media-img
+                    data-lightbox-item
+                    data-lightbox-caption="Sala 02 · La Hoguera de Recuerdos: el refugio que frena la frecuencia parasitaria en la penumbra."
+                  />
+                  <div class="media-placeholder">
+                    <span class="media-placeholder__badge">CAPTURA · SALA 2</span>
+                    <i data-lucide="flame" aria-hidden="true"></i>
+                    <strong>La Hoguera de Recuerdos</strong>
+                    <code>explore-altar.webp</code>
+                    <p>Altar encendido rodeado de luciérnagas y arcos de piedra.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="feature-row__body">
+              <span class="mono-label mono-label--purple">02 · Atmósfera</span>
+              <h3>Una Luz en la Grieta</h3>
+              <p>
+                Recorre tres cámaras conectadas donde el folclore oscuro se funde con horizontes abisales y recupera tus recuerdos paso a paso.
+              </p>
+              <ul class="feature-bullets">
+                <li><i data-lucide="map" aria-hidden="true"></i> Tres salas de progresión continua: <strong>El Derrumbe</strong>, <strong>El Umbral</strong> y <strong>La Arena</strong>.</li>
+                <li><i data-lucide="cpu" aria-hidden="true"></i> Gráficos vectoriales y síntesis sonora <strong>100% procedurales</strong> en tiempo real.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Pilar 3 -->
+          <article class="feature-row" data-reveal>
+            <div class="feature-row__media">
+              <div class="media-orbit-wrap media-orbit-wrap--lg" data-rotate-frame data-rotate-speed="0.26">
+                <div class="rune-frame rune-frame--crimson" aria-hidden="true"></div>
+                <div class="rune-frame rune-frame--inner rune-frame--purple" aria-hidden="true"></div>
+                <!--
+                  ESPACIO MULTIMEDIA 04 — CLIP DE PASO SOMBRÍO (DASH) VS ONDA INBLOQUEABLE
+                  Coloca tu video en:
+                    - ./assets/media/combat-dash-unblockable.mp4
+                    - ./assets/media/combat-dash-poster.webp
+                -->
+                <div class="media-frame media-frame--circle" data-media-container>
+                  <video
+                    class="media-frame__asset"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    poster="./assets/media/combat-dash-poster.webp"
+                    data-media-video
+                  >
+                    <source src="./assets/media/combat-dash-unblockable.mp4" type="video/mp4" />
+                  </video>
+                  <div class="media-placeholder">
+                    <span class="media-placeholder__badge">CLIP · DASH</span>
+                    <i data-lucide="wind" aria-hidden="true"></i>
+                    <strong>Paso Sombrío vs. Frecuencia</strong>
+                    <code>combat-dash-unblockable.mp4</code>
+                    <p>Esquive con Dash atravesando una onda inbloqueable.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="feature-row__body">
+              <span class="mono-label mono-label--crimson">03 · Desafío</span>
+              <h3>Verdad Contra el Miedo</h3>
+              <p>
+                Enfrenta bestias alteradas y a un guardián veloz que pondrá a prueba tu paciencia, tus reflejos y tu voluntad de proteger.
+              </p>
+              <ul class="feature-bullets">
+                <li><i data-lucide="zap" aria-hidden="true"></i> Enemigos con <strong>frenesí, fintas veloces y teletransporte</strong> a tu espalda.</li>
+                <li><i data-lucide="wind" aria-hidden="true"></i> <strong>Paso Sombrío (Dash)</strong> con estela espectral para evadir ondas inbloqueables.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <!-- Bloque B: Guía Visual de Controles (Teclado Táctil) -->
+        <div class="controls-hub card-obsidian" data-reveal>
+          <div class="controls-hub__header">
+            <span class="mono-label mono-label--cyan">Guía de Controles · Teclado</span>
+            <h3>Domina tus Reliquias</h3>
+            <p>Controles inmediatos y deterministas con <em>Coyote Time</em>, búfer de salto y respuesta instantánea.</p>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-card">
+              <div class="keycap-group">
+                <kbd class="keycap">A</kbd>
+                <kbd class="keycap">D</kbd>
+                <span class="keycap-sep">/</span>
+                <kbd class="keycap">←</kbd>
+                <kbd class="keycap">→</kbd>
+              </div>
+              <h4>Moverse</h4>
+              <p>Desplazamiento ágil por plataformas y control aéreo preciso.</p>
+            </div>
+
+            <div class="control-card">
+              <div class="keycap-group">
+                <kbd class="keycap">W</kbd>
+                <span class="keycap-sep">/</span>
+                <kbd class="keycap keycap--wide">ESPACIO</kbd>
+                <span class="keycap-sep">/</span>
+                <kbd class="keycap">↑</kbd>
+              </div>
+              <h4>Saltar</h4>
+              <p>Salto de altura variable; suelta temprano para ajustes finos.</p>
+            </div>
+
+            <div class="control-card control-card--purple">
+              <div class="keycap-group">
+                <kbd class="keycap keycap--purple">J</kbd>
+              </div>
+              <h4>Espada &amp; Riposte</h4>
+              <p>Corte veloz. Tras un Parry perfecto, desata un tajo cargado de doble daño.</p>
+            </div>
+
+            <div class="control-card control-card--cyan">
+              <div class="keycap-group">
+                <kbd class="keycap keycap--cyan">K</kbd>
+              </div>
+              <h4>Parry Frontal</h4>
+              <p>Levanta el escudo en el instante exacto del impacto para aturdir al rival.</p>
+            </div>
+
+            <div class="control-card control-card--crimson">
+              <div class="keycap-group">
+                <kbd class="keycap keycap--wide keycap--crimson">SHIFT</kbd>
+                <span class="keycap-sep">/</span>
+                <kbd class="keycap keycap--crimson">L</kbd>
+              </div>
+              <h4>Paso Sombrío (Dash)</h4>
+              <p>Desplazamiento fugaz con invulnerabilidad breve para cruzar peligros.</p>
+            </div>
+
+            <div class="control-card control-card--emerald">
+              <div class="keycap-group">
+                <kbd class="keycap keycap--wide keycap--emerald">ESC</kbd>
+              </div>
+              <h4>Pausa</h4>
+              <p>Detiene la partida para respirar y consultar el estado del encuentro.</p>
+            </div>
+          </div>
+
+          <!-- Leyenda Visual de Avisos ("Tells") -->
+          <div class="tells-legend">
+            <div class="tell-pill tell-pill--amber">
+              <span class="tell-pill__beacon" aria-hidden="true"></span>
+              <div>
+                <strong>Destello Ámbar — Ataque Bloqueable</strong>
+                <p>Mantén la calma y presiona <kbd>K</kbd> al caer el golpe para aturdir y contraatacar con <kbd>J</kbd> (<em>Riposte</em>).</p>
+              </div>
+            </div>
+
+            <div class="tell-pill tell-pill--crimson">
+              <span class="tell-pill__beacon" aria-hidden="true"></span>
+              <div>
+                <strong>Pulso Púrpura / Carmesí — Frecuencia Inbloqueable</strong>
+                <p>El escudo no detiene esta onda; esquiva con <kbd>SHIFT</kbd> / <kbd>L</kbd> (<em>Dash</em>) o salta a tiempo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECCIÓN 5: GALERÍA MULTIMEDIA — "ECOS DESDE LA PROFUNDIDAD"
+         Medallones circulares giratorios + clic para abrir en Lightbox
+         ======================================================================= -->
+    <section id="galeria" class="section section--gallery">
+      <div class="container">
+        <header class="section-header" data-reveal>
+          <span class="section-eyebrow">IV · Fragmentos Visuales</span>
+          <h2 class="section-title">Ecos desde la Profundidad</h2>
+          <p class="section-subtitle">
+            Capturas directas del motor en Phaser 3: oscuridad procedural, destellos cian y horizontes fracturados. Haz clic en cualquier imagen para verla completa.
+          </p>
+        </header>
+
+        <div class="gallery-grid">
+          <!-- Medallón Destacado (Sala 3) -->
+          <figure class="gallery-item gallery-item--featured" data-reveal>
+            <div class="media-orbit-wrap media-orbit-wrap--xl" data-rotate-frame data-rotate-speed="0.2">
+              <div class="rune-frame rune-frame--purple" aria-hidden="true"></div>
+              <div class="rune-frame rune-frame--inner rune-frame--cyan" aria-hidden="true"></div>
+              <!--
+                ESPACIO MULTIMEDIA 05 — CAPTURA DE LA ARENA (SALA 3)
+                Coloca tu captura en: ./assets/media/boss-arena.webp
+              -->
+              <div class="media-frame media-frame--circle media-frame--zoomable" data-media-container>
+                <img
+                  src="./assets/media/boss-arena.jpeg"
+                  alt="Sala 3: La Arena del Rastreador bajo el cielo imposible de la caverna"
+                  class="media-frame__asset"
+                  loading="lazy"
+                  data-media-img
+                  data-lightbox-item
+                  data-lightbox-caption="Sala 03 · La Arena del Horizonte Imposible: bajo la grieta cósmica, cada sombra anuncia un ataque impredecible."
+                />
+                <div class="media-placeholder">
+                  <span class="media-placeholder__badge">DESTACADA · SALA 03</span>
+                  <i data-lucide="image" aria-hidden="true"></i>
+                  <strong>La Arena del Horizonte Imposible</strong>
+                  <code>boss-arena.webp</code>
+                  <p>El cielo fracturado observando desde el fondo y el guardián frente al viajero.</p>
+                </div>
+              </div>
+            </div>
+            <figcaption class="gallery-caption">
+              <span class="gallery-caption__tag">SALA 03</span>
+              <p>Bajo la grieta cósmica, cada sombra anuncia un movimiento impredecible.</p>
+            </figcaption>
+          </figure>
+
+          <!-- Captura 2 -->
+          <figure class="gallery-item" data-reveal data-reveal-delay="1">
+            <div class="media-orbit-wrap media-orbit-wrap--md" data-rotate-frame data-rotate-speed="-0.25">
+              <div class="rune-frame rune-frame--cyan" aria-hidden="true"></div>
+              <div class="rune-frame rune-frame--inner rune-frame--purple" aria-hidden="true"></div>
+              <!--
+                ESPACIO MULTIMEDIA 06 — CAPTURA DEL DESPERTAR (SALA 1)
+                Coloca tu captura en: ./assets/media/gallery-awakening.webp
+              -->
+              <div class="media-frame media-frame--circle media-frame--zoomable" data-media-container>
+                <img
+                  src="./assets/media/gallery-awakening.jpeg"
+                  alt="Sala 1: El Fondo del Derrumbe entre luciérnagas y plataformas de roca"
+                  class="media-frame__asset"
+                  loading="lazy"
+                  data-media-img
+                  data-lightbox-item
+                  data-lightbox-caption="Sala 01 · El Fondo del Derrumbe: el despertar entre piedra rota, luciérnagas y el primer resplandor del escudo."
+                />
+                <div class="media-placeholder">
+                  <span class="media-placeholder__badge">CAPTURA · SALA 01</span>
+                  <i data-lucide="image" aria-hidden="true"></i>
+                  <strong>El Fondo del Derrumbe</strong>
+                  <code>gallery-awakening.webp</code>
+                  <p>Inicio silencioso entre escombros y luciérnagas.</p>
+                </div>
+              </div>
+            </div>
+            <figcaption class="gallery-caption">
+              <span class="gallery-caption__tag">SALA 01</span>
+              <p>El despertar entre la piedra rota y el primer resplandor del escudo.</p>
+            </figcaption>
+          </figure>
+
+          <!-- Captura 3 -->
+          <figure class="gallery-item" data-reveal data-reveal-delay="2">
+            <div class="media-orbit-wrap media-orbit-wrap--md" data-rotate-frame data-rotate-speed="0.25">
+              <div class="rune-frame rune-frame--purple" aria-hidden="true"></div>
+              <div class="rune-frame rune-frame--inner rune-frame--emerald" aria-hidden="true"></div>
+              <!--
+                ESPACIO MULTIMEDIA 07 — CAPTURA DEL CENTINELA (SALA 2)
+                Coloca tu captura en: ./assets/media/gallery-sentinel.webp
+              -->
+              <div class="media-frame media-frame--circle media-frame--zoomable" data-media-container>
+                <img
+                  src="./assets/media/gallery-sentinel.webp"
+                  alt="Sala 2: Encuentro contra la Bestia del Umbral con aviso ámbar activo"
+                  class="media-frame__asset"
+                  loading="lazy"
+                  data-media-img
+                  data-lightbox-item
+                  data-lightbox-caption="Sala 02 · El Umbral Vigilado: la Bestia del Umbral y la frecuencia parasitaria puestas a prueba."
+                />
+                <div class="media-placeholder">
+                  <span class="media-placeholder__badge">CAPTURA · SALA 02</span>
+                  <i data-lucide="image" aria-hidden="true"></i>
+                  <strong>El Umbral Vigilado</strong>
+                  <code>gallery-sentinel.webp</code>
+                  <p>La Bestia del Umbral antes de embestir.</p>
+                </div>
+              </div>
+            </div>
+            <figcaption class="gallery-caption">
+              <span class="gallery-caption__tag">SALA 02</span>
+              <p>El instinto salvaje y la frecuencia parasitaria puestos a prueba.</p>
+            </figcaption>
+          </figure>
+
+          <!-- Captura 4 -->
+          <figure class="gallery-item" data-reveal data-reveal-delay="3">
+            <div class="media-orbit-wrap media-orbit-wrap--md" data-rotate-frame data-rotate-speed="-0.28">
+              <div class="rune-frame rune-frame--cyan" aria-hidden="true"></div>
+              <div class="rune-frame rune-frame--inner rune-frame--purple" aria-hidden="true"></div>
+              <!--
+                ESPACIO MULTIMEDIA 08 — CAPTURA / GIF DEL RIPOSTE
+                Coloca tu imagen o GIF en: ./assets/media/gallery-riposte.webp
+              -->
+              <div class="media-frame media-frame--circle media-frame--zoomable" data-media-container>
+                <img
+                  src="./assets/media/gallery-riposte.jpeg"
+                  alt="Destello del Contraataque Letal Riposte tras un Parry exitoso"
+                  class="media-frame__asset"
+                  loading="lazy"
+                  data-media-img
+                  data-lightbox-item
+                  data-lightbox-caption="Combate · El Instante del Contraataque: la recompensa inmediata de esperar un latido más antes de atacar."
+                />
+                <div class="media-placeholder">
+                  <span class="media-placeholder__badge">CAPTURA / GIF</span>
+                  <i data-lucide="sparkles" aria-hidden="true"></i>
+                  <strong>El Instante del Contraataque</strong>
+                  <code>gallery-riposte.webp</code>
+                  <p>El arco luminoso del Riposte tras el anillo cian.</p>
+                </div>
+              </div>
+            </div>
+            <figcaption class="gallery-caption">
+              <span class="gallery-caption__tag">COMBATE</span>
+              <p>La recompensa inmediata de esperar un latido más antes de atacar.</p>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Banda Final de Llamado a la Acción -->
+        <div class="cta-banner card-obsidian" data-reveal>
+          <div class="cta-banner__copy">
+            <span class="mono-label mono-label--cyan">El Umbral Está Abierto</span>
+            <h3>La hoguera aguarda en el fondo del derrumbe.</h3>
+            <p>
+              Sin descargas, sin cuentas y sin rastreadores. Presiona jugar y desciende directamente desde tu navegador.
+            </p>
+          </div>
+          <a
+            href="https://2026b-sof-jueg-gr1.github.io/Sanchez-Francisco-jueg-gr1/1-White-Shard/"
+            class="btn btn--play-giant"
+          >
+            <span class="btn__glow" aria-hidden="true"></span>
+            <i data-lucide="play" aria-hidden="true"></i>
+            <span>Jugar Ahora</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECCIÓN 6: MARCO LEGAL, ÉTICA Y "MURO DE HONOR" (MISIÓN 2 ÍNTEGRA)
+         ======================================================================= -->
+    <section id="creditos" class="section section--legal">
+      <div class="container">
+        <header class="section-header" data-reveal>
+          <span class="section-eyebrow">V · Rigor, Ética y Autoría</span>
+          <h2 class="section-title">Muro de Honor y Marco Legal</h2>
+          <p class="section-subtitle">
+            Transparencia total de licencias, propiedad intelectual, privacidad local y respeto cultural.
+          </p>
+        </header>
+
+        <!-- 1. Insignia Creativa ESRB / PEGI -->
+        <article class="rating-card card-obsidian" data-reveal>
+          <div class="rating-badge" aria-label="Clasificación ESRB Teen 13+ y PEGI 12">
+            <div class="rating-badge__top">ESRB · PEGI</div>
+            <div class="rating-badge__letter">T</div>
+            <div class="rating-badge__sub">13+ · PEGI 12</div>
+          </div>
+
+          <div class="rating-card__body">
+            <div class="rating-card__descriptors">
+              <span>VIOLENCIA DE FANTASÍA</span>
+              <span>TERROR ATMOSFÉRICO</span>
+              <span>TEMÁTICAS DE DUELO</span>
+            </div>
+            <h3 class="rating-card__heading">
+              [ ESRB: T (13+) | PEGI 12 ] — Advertencia del Umbral
+            </h3>
+            <p>
+              Apto para viajeros a partir de los 13 años con pulso firme y templanza bajo presión. Contiene combates de espada y escudo contra aberraciones geométricas del vacío, cero sangre realista y una dosis considerable de melancolía. No recomendado para quienes confían en las voces que susurran desde las cuevas, ni para quienes olvidan presionar <strong>Parry</strong> antes de que el eco los alcance.
+            </p>
+          </div>
+        </article>
+
+        <!-- 2. Tabla Completa del "Muro de Honor" -->
+        <div class="honor-wall card-obsidian" data-reveal>
+          <div class="honor-wall__head">
+            <div>
+              <span class="mono-label mono-label--cyan">Auditoría de Propiedad Intelectual y Atribución</span>
+              <h3>El Muro de Honor</h3>
+            </div>
+            <i data-lucide="award" class="honor-wall__icon" aria-hidden="true"></i>
+          </div>
+
+          <div class="table-wrap" role="region" aria-label="Tabla de créditos y licencias del Muro de Honor" tabindex="0">
+            <table class="honor-table">
+              <thead>
+                <tr>
+                  <th scope="col">Componente</th>
+                  <th scope="col">Recurso / Origen</th>
+                  <th scope="col">Autor / Proveedor</th>
+                  <th scope="col">Licencia / Estatus Legal</th>
+                  <th scope="col">Uso en el Proyecto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Motor de Juego</strong></td>
+                  <td>Phaser <code>v3.90.0</code> (cargado vía jsDelivr CDN)</td>
+                  <td>Photon Storm Ltd. / Richard Davey</td>
+                  <td><span class="license-pill license-pill--mit">Licencia MIT</span></td>
+                  <td>Motor de físicas Arcade, escenas y renderizado 2D.</td>
+                </tr>
+                <tr>
+                  <td><strong>Código del Juego</strong></td>
+                  <td>JavaScript Nativo (<code>ES Modules</code>, FSM, combate)</td>
+                  <td>Francisco Sánchez</td>
+                  <td><span class="license-pill license-pill--mit">Licencia MIT</span></td>
+                  <td>Lógica principal, IA de enemigos, controles y arquitectura web.</td>
+                </tr>
+                <tr>
+                  <td><strong>Gráficos In-Game</strong></td>
+                  <td>Geometría y partículas procedurales (<code>Phaser Graphics</code>)</td>
+                  <td>Francisco Sánchez</td>
+                  <td><span class="license-pill license-pill--mit">Original (MIT)</span></td>
+                  <td>100% generados por código en tiempo de ejecución; sin sprites externos.</td>
+                </tr>
+                <tr>
+                  <td><strong>Audio In-Game</strong></td>
+                  <td>Síntesis procedural (<code>Web Audio API</code> / osciladores)</td>
+                  <td>Francisco Sánchez</td>
+                  <td><span class="license-pill license-pill--mit">Original (MIT)</span></td>
+                  <td>Efectos de salto, espada, <em>parry</em>, <em>dash</em> y ambiente sin archivos MP3/WAV.</td>
+                </tr>
+                <tr>
+                  <td><strong>Narrativa y Diseño</strong></td>
+                  <td>Guion, personajes y <em>lore</em> original</td>
+                  <td>Francisco Sánchez</td>
+                  <td><span class="license-pill license-pill--cc">CC BY-NC-SA 4.0</span></td>
+                  <td>Historia original inspirada en folclore de dominio público.</td>
+                </tr>
+                <tr>
+                  <td><strong>Arte y Música Web</strong></td>
+                  <td>Ilustraciones promocionales y pista ambiental (Landing Page)</td>
+                  <td>Generado con Google Gemini (dirigido por Francisco Sánchez)</td>
+                  <td><span class="license-pill license-pill--ai">Términos de Google AI (Sin copyright humano)</span></td>
+                  <td>Decoración visual y atmósfera exclusiva del <code>index.html</code> de bienvenida.</td>
+                </tr>
+                <tr>
+                  <td><strong>Tipografías Web</strong></td>
+                  <td><em>Cinzel</em>, <em>Inter</em> y <em>JetBrains Mono</em> (Google Fonts)</td>
+                  <td>Google Fonts / Diseñadores respectivos</td>
+                  <td><span class="license-pill license-pill--open">SIL Open Font License 1.1 (OFL)</span></td>
+                  <td>Estética tipográfica y señalética técnica de la Landing Page.</td>
+                </tr>
+                <tr>
+                  <td><strong>Íconos Web</strong></td>
+                  <td>Íconos de interfaz y controles (Lucide Icons)</td>
+                  <td>Lucide Contributors</td>
+                  <td><span class="license-pill license-pill--open">Licencia ISC</span></td>
+                  <td>Señalética visual de teclas, navegación y secciones en la web.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Declaración de Autoría y Transparencia sobre IA -->
+          <div class="transparency-grid">
+            <div class="transparency-box">
+              <h4>
+                <i data-lucide="code-2" aria-hidden="true"></i>
+                Autoría Técnica
+              </h4>
+              <p>
+                Todo el núcleo jugable de <strong>DEATH SONG: El Último Eco</strong> —incluyendo su arquitectura en JavaScript modular, sus gráficos dibujados matemáticamente en tiempo real y su motor de sonido basado en ondas de la <em>Web Audio API</em>— es obra original programada íntegramente por <strong>Francisco Sánchez</strong> sin dependencias de bancos de <em>sprites</em> ni archivos de audio pregrabados.
+              </p>
+            </div>
+
+            <div class="transparency-box">
+              <h4>
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+                Transparencia sobre IA Generativa
+              </h4>
+              <p>
+                En cumplimiento con las buenas prácticas éticas de la industria indie, se declara abiertamente que los recursos visuales de apoyo y la ambientación musical utilizados exclusivamente en la <strong>Landing Page promocional</strong> fueron generados con asistencia de inteligencia artificial (<strong>Google Gemini</strong>). Ningún activo generado por IA forma parte del código ejecutable ni de la experiencia jugable dentro del lienzo de Phaser.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Tarjetas Paralelas: Privacidad 100% Local + Respeto Cultural Ho-Chunk -->
+        <div class="ethics-grid">
+          <article class="ethics-card card-obsidian" data-reveal data-reveal-delay="1">
+            <div class="ethics-card__header">
+              <i data-lucide="lock" aria-hidden="true"></i>
+              <div>
+                <span class="mono-label mono-label--cyan">Cero Rastreo · 100% Local</span>
+                <h3>Política de Privacidad</h3>
+              </div>
+            </div>
+            <p>
+              Lo único que te observa dentro de <strong>DEATH SONG: El Último Eco</strong> es la oscuridad de la cueva, jamás un servidor remoto. Este videojuego se ejecuta íntegramente del lado del cliente en tu navegador web y está alojado como sitio estático en <strong>GitHub Pages</strong>.
+            </p>
+            <ul class="ethics-list">
+              <li>
+                <strong>Sin recolección de datos:</strong> No solicitamos registro, correos electrónicos ni permisos de dispositivo.
+              </li>
+              <li>
+                <strong>Sin cookies ni telemetría:</strong> El proyecto no instala cookies de seguimiento, no utiliza rastreadores publicitarios y no envía analíticas de comportamiento a terceros.
+              </li>
+              <li>
+                <strong>Infraestructura estándar:</strong> Al cargar la página, únicamente se realizan peticiones técnicas estándar a los servidores de alojamiento estático (GitHub Pages) y distribución de librerías/fuentes (jsDelivr CDN y Google Fonts) necesarias para que tu navegador ejecute el motor Phaser y muestre la tipografía. Tu partida y tu progreso viven y mueren únicamente en la memoria local de tu navegador.
+              </li>
+            </ul>
+          </article>
+
+          <article class="ethics-card card-obsidian" data-reveal data-reveal-delay="2">
+            <div class="ethics-card__header">
+              <i data-lucide="feather" aria-hidden="true"></i>
+              <div>
+                <span class="mono-label mono-label--purple">Ética y Patrimonio</span>
+                <h3>Reconocimiento Cultural</h3>
+              </div>
+            </div>
+            <p>
+              <strong>DEATH SONG: El Último Eco</strong> es una obra independiente de fantasía oscura y ficción interactiva inspirada de manera libre y respetuosa en la tradición oral del pueblo <strong>Ho-Chunk (Winnebago)</strong> en torno a la leyenda de <em>Death Song Cave</em> en la región del río Wisconsin.
+            </p>
+            <p>
+              Este proyecto académico no pretende representar con rigor etnográfico las creencias sagradas de la Nación Ho-Chunk ni hablar en su nombre, sino rendir homenaje a la fuerza simbólica de su folclore a través de temas universales como la hermandad, la empatía y el duelo. Reconocemos a la Nación Ho-Chunk como legítima guardiana de su historia y patrimonio cultural vivo, e invitamos a quienes juegan esta obra a conocer su historia directamente a través de sus fuentes oficiales.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         PIE DE PÁGINA LEGAL (Exacto de Misión 2)
+         ======================================================================= -->
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div class="site-footer__legal">
+          <p class="site-footer__copyright">
+            © 2026 Francisco Sánchez · DEATH SONG: El Último Eco
+          </p>
+          <p class="site-footer__licenses">
+            Código bajo Licencia MIT | Narrativa y diseño bajo CC BY-NC-SA 4.0 | Motor: Phaser 3.90.0 (MIT)
+          </p>
+          <p class="site-footer__privacy">
+            Ejecución 100% local en navegador · Sin cookies ni recolección de datos.
+          </p>
+        </div>
+
+        <div class="site-footer__links">
+          <a href="#inicio" class="footer-link" data-scroll-top>
+            <i data-lucide="arrow-up" aria-hidden="true"></i>
+            <span>Volver al Umbral</span>
+          </a>
+          <a
+            href="https://2026b-sof-jueg-gr1.github.io/Sanchez-Francisco-jueg-gr1/1-White-Shard/"
+            class="footer-link footer-link--accent"
+          >
+            <i data-lucide="play" aria-hidden="true"></i>
+            <span>Entrar al Juego</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================================
+       VISOR MODAL (LIGHTBOX) ACCESIBLE PARA IMÁGENES COMPLETAS
+       Se abre al hacer clic en cualquier imagen [data-lightbox-item]
+       ========================================================================= -->
+  <div
+    id="lightbox-modal"
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="lightbox-caption"
+    hidden
+  >
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+
+    <div class="lightbox__dialog">
+      <button
+        type="button"
+        id="lightbox-close"
+        class="lightbox__close"
+        aria-label="Cerrar visor de imagen"
+        data-lightbox-close
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+
+      <button
+        type="button"
+        id="lightbox-prev"
+        class="lightbox__nav lightbox__nav--prev"
+        aria-label="Imagen anterior"
+      >
+        <i data-lucide="chevron-left" aria-hidden="true"></i>
+      </button>
+
+      <figure class="lightbox__figure">
+        <div class="lightbox__media">
+          <img
+            id="lightbox-image"
+            class="lightbox__img"
+            src=""
+            alt=""
+          />
+        </div>
+        <figcaption class="lightbox__meta">
+          <span id="lightbox-counter" class="lightbox__counter">1 / 1</span>
+          <p id="lightbox-caption" class="lightbox__caption"></p>
+        </figcaption>
+      </figure>
+
+      <button
+        type="button"
+        id="lightbox-next"
+        class="lightbox__nav lightbox__nav--next"
+        aria-label="Imagen siguiente"
+      >
+        <i data-lucide="chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</body>
+</html>
