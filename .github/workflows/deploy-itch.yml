@@ -17,6 +17,5 @@ jobs:
 
       - name: Push build to itch.io
         env:
-          BUTLER_API_KEY: $6OuN0vjn93npzWFKtdjbksQ8fUXBcpo77XIyxUh6
-        run: >
-          butler push ./Death-Song FrandSon/https://frandson.itch.io/death-song:html5
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: butler push ./Death-Song frandson/death-song:html5
