@@ -1,0 +1,22 @@
+name: Deploy to itch.io
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  publish-itch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Butler
+        uses: remarkablegames/setup-butler@v1
+
+      - name: Push build to itch.io
+        env:
+          BUTLER_API_KEY: $6OuN0vjn93npzWFKtdjbksQ8fUXBcpo77XIyxUh6
+        run: >
+          butler push ./Death-Song FrandSon/https://frandson.itch.io/death-song:html5
